@@ -1,0 +1,3008 @@
+{
+  "version": 1,
+  "total": 107,
+  "cases": [
+    {
+      "id": "EX-001",
+      "module": 1,
+      "title": "Saudação e leitura segura de texto + inteiro",
+      "java_class": "Ex001",
+      "uses_stdin": true,
+      "sample_in": "Ana\n22\n",
+      "sample_out": "Ola, Ana! Voce tem 22 anos e faltam 78 anos para chegar aos 100.",
+      "checks": [
+        {
+          "label": "Usa Scanner na entrada",
+          "kind": "require",
+          "pattern": "\\bScanner\\b",
+          "hint": "Importe e instancie java.util.Scanner sobre System.in."
+        },
+        {
+          "label": "Evita bug de buffer no Scanner",
+          "kind": "require",
+          "pattern": "nextLine\\s*\\(\\s*\\)",
+          "hint": "Prefira ler linhas com nextLine() e converter o numero."
+        },
+        {
+          "label": "Fecha o Scanner ao finalizar",
+          "kind": "require",
+          "pattern": "(\\.close\\s*\\(\\s*\\)|try\\s*\\(\\s*Scanner\\b)",
+          "hint": "Feche o Scanner com .close() ou try-with-resources."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "nextLine() + Integer.parseInt() evita quebra de linha residual",
+        "detect_pattern": "Integer\\.parseInt\\s*\\(",
+        "explanation": "nextInt() deixa o '\\n' no buffer de entrada; ler tudo com nextLine() e converter via Integer.parseInt(...) elimina bugs na proxima leitura."
+      }
+    },
+    {
+      "id": "EX-002",
+      "module": 1,
+      "title": "Quatro operações: divisão inteira vs divisão real",
+      "java_class": "Ex002",
+      "uses_stdin": true,
+      "sample_in": "17\n5\n",
+      "sample_out": "Soma: 22\nDiferenca: 12\nProduto: 85\nDivisao inteira: 3\nResto: 2\nDivisao real: 3.40",
+      "checks": [
+        {
+          "label": "Forca ponto decimal com Locale.US",
+          "kind": "require",
+          "pattern": "Locale\\.US",
+          "hint": "Passe Locale.US ao printf para imprimir 3.40 em vez de 3,40."
+        },
+        {
+          "label": "Usa operador resto %",
+          "kind": "require",
+          "pattern": "\\b[a-zA-Z_]\\w*\\s*%\\s*[a-zA-Z_]\\w*",
+          "hint": "Calcule o resto da divisao inteira com o operador %."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Cast (double) antes de dividir evita divisao inteira",
+        "detect_pattern": "\\(\\s*double\\s*\\)\\s*[a-zA-Z_]\\w*\\s*/",
+        "explanation": "(double)(a / b) faz o cast tarde demais sobre o quociente truncado; o cast precisa ocorrer antes no numerador: (double) a / b."
+      }
+    },
+    {
+      "id": "EX-003",
+      "module": 1,
+      "title": "Média ponderada de três notas",
+      "java_class": "Ex003",
+      "uses_stdin": true,
+      "sample_in": "7.5\n8.0\n9.2\n",
+      "sample_out": "Media ponderada: 8.50",
+      "checks": [
+        {
+          "label": "Usa double para notas reais",
+          "kind": "require",
+          "pattern": "\\bdouble\\b",
+          "hint": "Use variaveis double para evitar truncamento nas medias."
+        },
+        {
+          "label": "Formata saida com Locale.US",
+          "kind": "require",
+          "pattern": "Locale\\.US",
+          "hint": "Use Locale.US no printf para garantir ponto decimal."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Double.parseDouble(sc.nextLine().trim()) ignora locale do SO",
+        "detect_pattern": "Double\\.parseDouble\\s*\\(",
+        "explanation": "sc.nextDouble() depende do locale da maquina (pode rejeitar '.' ou ','); nextLine() + Double.parseDouble aceita '.' sempre."
+      }
+    },
+    {
+      "id": "EX-004",
+      "module": 1,
+      "title": "Conversor de temperatura (Celsius → Fahrenheit e Kelvin)",
+      "java_class": "Ex004",
+      "uses_stdin": true,
+      "sample_in": "25.0\n",
+      "sample_out": "Fahrenheit: 77.00 F\nKelvin: 298.15 K",
+      "checks": [
+        {
+          "label": "Usa tipos decimais nas formulas",
+          "kind": "require",
+          "pattern": "\\bdouble\\b",
+          "hint": "Armazene Celsius, Fahrenheit e Kelvin em double."
+        },
+        {
+          "label": "Formata saida com Locale.US",
+          "kind": "require",
+          "pattern": "Locale\\.US",
+          "hint": "Formate com Locale.US para %.2f sair com ponto."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Literais double (9.0 / 5.0) evitam divisao inteira silenciosa",
+        "detect_pattern": "(9\\.0\\s*/\\s*5\\.0|1\\.8\\b|5\\.0\\s*/\\s*9\\.0)",
+        "explanation": "Em Java, 9 / 5 vale 1 em aritmetica inteira; usar 9.0 / 5.0 (ou 1.8) garante promocao para double."
+      }
+    },
+    {
+      "id": "EX-005",
+      "module": 1,
+      "title": "Conversor de segundos para HH:MM:SS",
+      "java_class": "Ex005",
+      "uses_stdin": true,
+      "sample_in": "3725\n",
+      "sample_out": "01:02:05",
+      "checks": [
+        {
+          "label": "Decompoe tempo com / e %",
+          "kind": "require",
+          "pattern": "3600",
+          "hint": "Divida por 3600 para horas e use % 3600 / 60 para minutos."
+        },
+        {
+          "label": "Formata dois digitos com %02d",
+          "kind": "require",
+          "pattern": "%02d",
+          "hint": "Use %02d no printf para preencher zeros a esquerda."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Printf %02d evita if manual de zero a esquerda",
+        "detect_pattern": "%02d:%02d:%02d",
+        "explanation": "Encadear / 3600, (% 3600) / 60 e % 60 junto de %02d resolve decomposicao e formatacao em duas linhas limpas."
+      }
+    },
+    {
+      "id": "EX-006",
+      "module": 1,
+      "title": "Troca de valores e geometria do círculo",
+      "java_class": "Ex006",
+      "uses_stdin": true,
+      "sample_in": "10\n25\n3.0\n",
+      "sample_out": "Antes: x=10, y=25\nDepois: x=25, y=10\nArea: 28.2743 | Circunferencia: 18.8496",
+      "checks": [
+        {
+          "label": "Usa constante Math.PI",
+          "kind": "require",
+          "pattern": "Math\\.PI",
+          "hint": "Prefira Math.PI em vez de aproximar 3.14 manualmente."
+        },
+        {
+          "label": "Formata com %.4f e Locale.US",
+          "kind": "require",
+          "pattern": "Locale\\.US",
+          "hint": "Use Locale.US e %.4f na impressao de area e circunferencia."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Variavel auxiliar na troca preserva ambos os valores",
+        "detect_pattern": "int\\s+\\w+\\s*=\\s*\\w+\\s*;[\\s\\S]*?\\w+\\s*=\\s*\\w+\\s*;[\\s\\S]*?\\w+\\s*=",
+        "explanation": "Guardar x numa variavel temporaria antes de sobrescrever evita perder o valor original durante o swap."
+      }
+    },
+    {
+      "id": "EX-007",
+      "module": 2,
+      "title": "Paridade e sinal do número",
+      "java_class": "Ex007",
+      "uses_stdin": true,
+      "sample_in": "-15\n",
+      "sample_out": "Negativo e Impar",
+      "checks": [
+        {
+          "label": "Trata caso Zero separado",
+          "kind": "require",
+          "pattern": "==\\s*0|0\\s*==",
+          "hint": "Trate n == 0 antes de classificar sinal e paridade."
+        },
+        {
+          "label": "Usa estrutura condicional if/else",
+          "kind": "require",
+          "pattern": "\\bif\\s*\\(",
+          "hint": "Estruture os ramos com if/else."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Testar paridade com n % 2 == 0 cobre inteiros negativos",
+        "detect_pattern": "%\\s*2\\s*==\\s*0",
+        "explanation": "Em Java, -15 % 2 resulta em -1 (e nao 1). Testar n % 2 == 1 falha para negativos impares; testar n % 2 == 0 funciona sempre."
+      }
+    },
+    {
+      "id": "EX-008",
+      "module": 2,
+      "title": "Maior e menor entre três inteiros",
+      "java_class": "Ex008",
+      "uses_stdin": true,
+      "sample_in": "14\n-3\n29\n",
+      "sample_out": "Maior: 29\nMenor: -3",
+      "checks": [
+        {
+          "label": "Usa comparacoes condicionais",
+          "kind": "require",
+          "pattern": "\\bif\\s*\\(",
+          "hint": "Use comparacoes if explicitas para encontrar maior e menor."
+        },
+        {
+          "label": "Sem uso antecipado de Arrays.sort",
+          "kind": "forbid",
+          "pattern": "Arrays\\.sort",
+          "hint": "No Modulo 02 pratique if/else sem recorrer a Arrays.sort."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Inicializar maior/menor com o 1o numero evita valores magicos",
+        "detect_pattern": "(maior\\s*=|max\\s*=)[\\s\\S]*?(menor\\s*=|min\\s*=)",
+        "explanation": "Inicializar maior=0 falha quando todos os numeros sao negativos; inicializar com o primeiro valor lido elimina erros de sinal."
+      }
+    },
+    {
+      "id": "EX-009",
+      "module": 2,
+      "title": "Verificador de ano bissexto",
+      "java_class": "Ex009",
+      "uses_stdin": true,
+      "sample_in": "2024\n",
+      "sample_out": "2024: Bissexto",
+      "checks": [
+        {
+          "label": "Verifica divisibilidade por 400",
+          "kind": "require",
+          "pattern": "%\\s*400",
+          "hint": "Inclua a excecao dos multiplos de 400."
+        },
+        {
+          "label": "Verifica regra 4 e nao 100",
+          "kind": "require",
+          "pattern": "%\\s*100",
+          "hint": "Anos multiplos de 100 nao sao bissextos salvo se dividirem por 400."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Expressao booleana unica (mod 4 == 0 && mod 100 != 0) || mod 400 == 0",
+        "detect_pattern": "%\\s*400\\s*==\\s*0",
+        "explanation": "Combinar os tres testes numa expressao booleana com && e || evita aninhamentos profundos de if/else."
+      }
+    },
+    {
+      "id": "EX-010",
+      "module": 2,
+      "title": "Validação e classificação de triângulo",
+      "java_class": "Ex010",
+      "uses_stdin": true,
+      "sample_in": "5\n5\n8\n",
+      "sample_out": "Triangulo valido: Isosceles",
+      "checks": [
+        {
+          "label": "Valida lados estritamente positivos",
+          "kind": "require",
+          "pattern": ">\\s*0",
+          "hint": "Garanta a > 0, b > 0 e c > 0 antes de classificar."
+        },
+        {
+          "label": "Checa desigualdade triangular",
+          "kind": "require",
+          "pattern": "a\\s*\\+\\s*b\\s*>|b\\s*\\+\\s*c\\s*>|a\\s*\\+\\s*c\\s*>",
+          "hint": "Cada lado deve ser menor que a soma dos outros dois."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Validar existencia antes de classificar impede triangulos impossiveis",
+        "detect_pattern": "==[\\s\\S]*?&&[\\s\\S]*?==",
+        "explanation": "Sem desigualdade triangular, entradas como (1, 1, 10) seriam classificadas erroneamente como Isosceles."
+      }
+    },
+    {
+      "id": "EX-011",
+      "module": 2,
+      "title": "Calculadora com switch e guarda de divisão por zero",
+      "java_class": "Ex011",
+      "uses_stdin": true,
+      "sample_in": "12.5\n2.5\n/\n",
+      "sample_out": "Resultado: 5.00",
+      "checks": [
+        {
+          "label": "Seleciona operador via switch",
+          "kind": "require",
+          "pattern": "\\bswitch\\s*\\(",
+          "hint": "Use switch para despachar '+', '-', '*' e '/'."
+        },
+        {
+          "label": "Guarda contra divisao por zero",
+          "kind": "require",
+          "pattern": "==\\s*0|!=\\s*0",
+          "hint": "Verifique explicitamente se o divisor e zero antes de dividir."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Switch expression do Java com -> evita fall-through acidental",
+        "detect_pattern": "case\\s+'[+\\-*/]'\\s*->",
+        "explanation": "A sintaxe arrow (->) no switch dispensa break em cada ramo e elimina o bug classico de fall-through."
+      }
+    },
+    {
+      "id": "EX-012",
+      "module": 2,
+      "title": "Cálculo e classificação de IMC por faixas",
+      "java_class": "Ex012",
+      "uses_stdin": true,
+      "sample_in": "72.0\n1.75\n",
+      "sample_out": "IMC: 23.51 | Classificacao: Peso normal",
+      "checks": [
+        {
+          "label": "Valida peso e altura positivos",
+          "kind": "require",
+          "pattern": "<=\\s*0|>\\s*0",
+          "hint": "Impeca altura <= 0 para nao dividir por zero."
+        },
+        {
+          "label": "Formata IMC com Locale.US",
+          "kind": "require",
+          "pattern": "Locale\\.US",
+          "hint": "Formate %.2f usando Locale.US."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Faixas crescentes exclusivas no if/else if evitam lacunas",
+        "detect_pattern": "<\\s*18\\.5[\\s\\S]*?<\\s*25(\\.0)?[\\s\\S]*?<\\s*30(\\.0)?",
+        "explanation": "Testar < 18.5, depois < 25.0 e < 30.0 em cadeia garante cobertura continua de todos os decimais intermediarios."
+      }
+    },
+    {
+      "id": "EX-013",
+      "module": 2,
+      "title": "Validador de data civil",
+      "java_class": "Ex013",
+      "uses_stdin": true,
+      "sample_in": "29\n2\n2023\n",
+      "sample_out": "29/02/2023 -> Data invalida",
+      "checks": [
+        {
+          "label": "Usa switch para dias do mes",
+          "kind": "require",
+          "pattern": "\\bswitch\\s*\\(",
+          "hint": "Use switch no mes para definir 28/29, 30 ou 31 dias."
+        },
+        {
+          "label": "Aplica regra bissexta em fevereiro",
+          "kind": "require",
+          "pattern": "%\\s*400",
+          "hint": "Fevereiro tem 29 dias apenas em anos bissextos."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Calcular maxDias do mes simplifica validacao em uma linha",
+        "detect_pattern": "case\\s+4\\s*,\\s*6\\s*,\\s*9\\s*,\\s*11",
+        "explanation": "Agrupar casos com virgula (case 4, 6, 9, 11 -> 30) no switch expression deixa a tabela de dias do calendario imediata de ler."
+      }
+    },
+    {
+      "id": "EX-014",
+      "module": 2,
+      "title": "Equação do 2º grau (Bhaskara)",
+      "java_class": "Ex014",
+      "uses_stdin": true,
+      "sample_in": "1\n-5\n6\n",
+      "sample_out": "Delta: 1.00 | x1 = 3.00 | x2 = 2.00",
+      "checks": [
+        {
+          "label": "Trata coeficiente a == 0",
+          "kind": "require",
+          "pattern": "\\ba\\s*==\\s*0",
+          "hint": "Se a == 0 nao e equacao quadratica (evita dividir por 0)."
+        },
+        {
+          "label": "Calcula raiz com Math.sqrt",
+          "kind": "require",
+          "pattern": "Math\\.sqrt\\s*\\(",
+          "hint": "Use Math.sqrt(delta) apenas quando delta >= 0."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Separar os 3 casos de delta evita NaN silencioso",
+        "detect_pattern": "delta\\s*<\\s*0",
+        "explanation": "Em Java, Math.sqrt de numero negativo nao lanca excecao: retorna NaN silenciosamente. Testar delta < 0 protege o calculo."
+      }
+    },
+    {
+      "id": "EX-015",
+      "module": 3,
+      "title": "Tabuada completa de 1 a 10",
+      "java_class": "Ex015",
+      "uses_stdin": true,
+      "sample_in": "7\n",
+      "sample_out": "7 x  1 =  7\n7 x  2 = 14\n7 x  3 = 21\n7 x  4 = 28\n7 x  5 = 35\n7 x  6 = 42\n7 x  7 = 49\n7 x  8 = 56\n7 x  9 = 63\n7 x 10 = 70",
+      "checks": [
+        {
+          "label": "Usa laco for de 1 a 10",
+          "kind": "require",
+          "pattern": "\\bfor\\s*\\(",
+          "hint": "Percorra de i = 1 ate i <= 10 com for."
+        },
+        {
+          "label": "Alinha colunas no printf",
+          "kind": "require",
+          "pattern": "%2d",
+          "hint": "Use %2d para alinhar multiplicador e produto em coluna."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Especificador %2d garante alinhamento tabular fixo",
+        "detect_pattern": "%2d\\s*=\\s*%2d",
+        "explanation": "Definir largura fixa de campo (%2d) no printf alinha digitos 1..9 com 10 sem condicional extra."
+      }
+    },
+    {
+      "id": "EX-016",
+      "module": 3,
+      "title": "Soma acumulada e contagem de pares e ímpares",
+      "java_class": "Ex016",
+      "uses_stdin": true,
+      "sample_in": "10\n",
+      "sample_out": "Soma total: 55\nSoma pares: 30\nSoma impares: 25",
+      "checks": [
+        {
+          "label": "Percorre 1..N com for",
+          "kind": "require",
+          "pattern": "\\bfor\\s*\\(",
+          "hint": "Use um unico laco for de 1 ate N."
+        },
+        {
+          "label": "Separa pares e impares com % 2",
+          "kind": "require",
+          "pattern": "%\\s*2",
+          "hint": "Classifique par vs impar dentro do mesmo percurso."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Acumular os tres totais em passada unica O(N)",
+        "detect_pattern": "(somaTotal|total)\\s*\\+=[\\s\\S]*?%\\s*2",
+        "explanation": "Calcular soma total, pares e impares no mesmo laco evita varrer 1..N tres vezes."
+      }
+    },
+    {
+      "id": "EX-017",
+      "module": 3,
+      "title": "Leitura com sentinela zero (estatísticas em streaming)",
+      "java_class": "Ex017",
+      "uses_stdin": true,
+      "sample_in": "8\n12\n5\n15\n0\n",
+      "sample_out": "Qtd: 4 | Soma: 40 | Media: 10.00 | Maior: 15",
+      "checks": [
+        {
+          "label": "Usa laco while controlado por sentinela",
+          "kind": "require",
+          "pattern": "\\bwhile\\s*\\(",
+          "hint": "Use while mantendo leitura continua ate ler 0."
+        },
+        {
+          "label": "Trata caso sem nenhum dado valido",
+          "kind": "require",
+          "pattern": "(qtd|count|cont)\\s*==\\s*0",
+          "hint": "Trate qtd == 0 para nao dividir por zero na media."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Estatistica em streaming sem guardar vetor em memoria",
+        "detect_pattern": "Integer\\.MIN_VALUE",
+        "explanation": "Usando apenas acumuladores + Integer.MIN_VALUE e sentinela 0 fora da soma, o programa processa entradas ilimitadas em O(1) de memoria."
+      }
+    },
+    {
+      "id": "EX-018",
+      "module": 3,
+      "title": "Fatorial iterativo com tipo long",
+      "java_class": "Ex018",
+      "uses_stdin": true,
+      "sample_in": "12\n",
+      "sample_out": "12! = 479001600",
+      "checks": [
+        {
+          "label": "Usa tipo long para o fatorial",
+          "kind": "require",
+          "pattern": "\\blong\\b",
+          "hint": "Use long: 13! ja estoura int de 32 bits."
+        },
+        {
+          "label": "Valida faixa segura 0..20",
+          "kind": "require",
+          "pattern": ">\\s*20|<\\s*0",
+          "hint": "Rejeite n < 0 ou n > 20 (acima de 20 ocorre overflow de long)."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Limite 20! para long de 64 bits com sinal",
+        "detect_pattern": "n\\s*>\\s*20",
+        "explanation": "long suporta ate 9.22e18: 20! vale ~2.43e18 (cabe), enquanto 21! sofre overflow silencioso para negativo."
+      }
+    },
+    {
+      "id": "EX-019",
+      "module": 3,
+      "title": "Teste de primalidade eficiente até a raiz quadrada",
+      "java_class": "Ex019",
+      "uses_stdin": true,
+      "sample_in": "97\n",
+      "sample_out": "97: Primo",
+      "checks": [
+        {
+          "label": "Trata menores que 2",
+          "kind": "require",
+          "pattern": "(<\\s*2|<=\\s*1|>=\\s*2)",
+          "hint": "Inteiros menores que 2 (negativos, 0 e 1) nao sao primos."
+        },
+        {
+          "label": "Interrompe cedo com break ou return",
+          "kind": "require",
+          "pattern": "\\b(break|return)\\b",
+          "hint": "Saia do laco assim que achar o primeiro divisor."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Condicao de parada i * i <= n com long em tempo O(sqrt(n))",
+        "detect_pattern": "long\\s+\\w+[\\s\\S]*?\\*\\s*\\w+\\s*<=",
+        "explanation": "Se n nao tem divisor ate sqrt(n), ele e primo. Usar (long i * i <= n) evita raiz quadrada repetida e protege contra overflow de i*i."
+      }
+    },
+    {
+      "id": "EX-020",
+      "module": 3,
+      "title": "Sequência de Fibonacci iterativa",
+      "java_class": "Ex020",
+      "uses_stdin": true,
+      "sample_in": "8\n",
+      "sample_out": "0 1 1 2 3 5 8 13",
+      "checks": [
+        {
+          "label": "Calculo iterativo com for",
+          "kind": "require",
+          "pattern": "\\bfor\\s*\\(",
+          "hint": "Use for iterativo (O(n)) sem recursao exponencial."
+        },
+        {
+          "label": "Armazena termos em long",
+          "kind": "require",
+          "pattern": "\\blong\\b",
+          "hint": "Termos de Fibonacci crescem rapido; use long."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Deslizamento de duas variaveis sem vetor",
+        "detect_pattern": "long\\s+\\w+\\s*=\\s*0[\\s\\S]{0,40}1",
+        "explanation": "Manter apenas atual e proximo reduz o uso de memoria de O(n) para O(1) preservando clareza."
+      }
+    },
+    {
+      "id": "EX-021",
+      "module": 3,
+      "title": "MDC e MMC pelo algoritmo de Euclides",
+      "java_class": "Ex021",
+      "uses_stdin": true,
+      "sample_in": "48\n18\n",
+      "sample_out": "MDC: 6 | MMC: 144",
+      "checks": [
+        {
+          "label": "Implementa Euclides iterativo com while",
+          "kind": "require",
+          "pattern": "\\bwhile\\s*\\(",
+          "hint": "Use while (y != 0) aplicando modulo."
+        },
+        {
+          "label": "Calcula resto com %",
+          "kind": "require",
+          "pattern": "%\\s*[a-zA-Z_]",
+          "hint": "O passo de Euclides substitui x,y por y, x % y."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Calcular MMC como (a / mdc) * b previne overflow",
+        "detect_pattern": "/\\s*mdc\\s*\\)\\s*\\*",
+        "explanation": "Dividir por mdc antes de multiplicar reduz o intermediario e evita estouro mesmo quando a * b seria grande demais."
+      }
+    },
+    {
+      "id": "EX-022",
+      "module": 3,
+      "title": "Inversão de número inteiro e número capicua",
+      "java_class": "Ex022",
+      "uses_stdin": true,
+      "sample_in": "12321\n",
+      "sample_out": "Invertido: 12321 | Capicua: true",
+      "checks": [
+        {
+          "label": "Nao converte para String",
+          "kind": "forbid",
+          "pattern": "(Integer\\.toString|String\\.valueOf|StringBuilder)",
+          "hint": "Construa o numero invertido apenas matematicamente (% 10 e / 10)."
+        },
+        {
+          "label": "Extrai digitos via % 10",
+          "kind": "require",
+          "pattern": "%\\s*10",
+          "hint": "Use modulo 10 para isolar o digito das unidades."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Preservar copia do numero original para comparar capicua",
+        "detect_pattern": "(orig|original|copia)\\s*==",
+        "explanation": "Como o laco while destrói a variavel reduzindo-a ate 0, guardar uma copia inicial e obrigatorio para testar capicua."
+      }
+    },
+    {
+      "id": "EX-023",
+      "module": 3,
+      "title": "Contagem e soma de dígitos",
+      "java_class": "Ex023",
+      "uses_stdin": true,
+      "sample_in": "9045\n",
+      "sample_out": "Digitos: 4 | Soma dos digitos: 18",
+      "checks": [
+        {
+          "label": "Usa do-while para garantir caso 0",
+          "kind": "require",
+          "pattern": "\\bdo\\s*\\{",
+          "hint": "Prefira do-while para que o numero 0 conte como 1 digito."
+        },
+        {
+          "label": "Divide por 10 a cada passo",
+          "kind": "require",
+          "pattern": "/=\\s*10|/\\s*10",
+          "hint": "Descarte o ultimo digito com divisao inteira por 10."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "do-while trata entrada 0 sem if especial",
+        "detect_pattern": "\\bdo\\s*\\{[\\s\\S]*?%\\s*10[\\s\\S]*?\\}\\s*while\\s*\\(",
+        "explanation": "Diferente do while comum, do-while executa ao menos uma vez: para n=0 soma 0 e incrementa digitos para 1."
+      }
+    },
+    {
+      "id": "EX-024",
+      "module": 3,
+      "title": "Pirâmide centralizada de asteriscos",
+      "java_class": "Ex024",
+      "uses_stdin": true,
+      "sample_in": "4\n",
+      "sample_out": "   *\n  ***\n *****\n*******",
+      "checks": [
+        {
+          "label": "Usa lacos for aninhados",
+          "kind": "require",
+          "pattern": "\\bfor\\s*\\([\\s\\S]*?\\bfor\\s*\\(",
+          "hint": "Aninhe lacos internos para espacos e asteriscos dentro do laco de linhas."
+        },
+        {
+          "label": "Calcula largura impar 2*i - 1",
+          "kind": "require",
+          "pattern": "2\\s*\\*\\s*\\w+\\s*-\\s*1",
+          "hint": "Cada linha da piramide simetrica possui 2*i - 1 asteriscos."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Relacao exata h - i espacos e 2*i - 1 asteriscos",
+        "detect_pattern": "h\\s*-\\s*\\w+[\\s\\S]*?2\\s*\\*\\s*\\w+\\s*-\\s*1",
+        "explanation": "Centralizar a piramide nao exige adicionar espacos a direita: apenas (h - i) espacos a esquerda."
+      }
+    },
+    {
+      "id": "EX-025",
+      "module": 4,
+      "title": "Método ehPrimo e listagem em intervalo",
+      "java_class": "Ex025",
+      "uses_stdin": true,
+      "sample_in": "10\n30\n",
+      "sample_out": "Primos: 11 13 17 19 23 29\nTotal: 6",
+      "checks": [
+        {
+          "label": "Define metodo modular ehPrimo",
+          "kind": "require",
+          "pattern": "static\\s+boolean\\s+ehPrimo\\s*\\(",
+          "hint": "Encapsule a regra em static boolean ehPrimo(int n)."
+        },
+        {
+          "label": "Reutiliza ehPrimo dentro do laco",
+          "kind": "require",
+          "pattern": "ehPrimo\\s*\\(",
+          "hint": "Chame ehPrimo(i) dentro do intervalo lido."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Separacao de responsabilidades entre validacao e listagem",
+        "detect_pattern": "static\\s+boolean\\s+ehPrimo\\s*\\([\\s\\S]*?main\\s*\\(",
+        "explanation": "Extrair um predicado booleano deixa o laco do main limpo e reutilizavel em qualquer modulo."
+      }
+    },
+    {
+      "id": "EX-026",
+      "module": 4,
+      "title": "Potência inteira modularizada sem Math.pow",
+      "java_class": "Ex026",
+      "uses_stdin": true,
+      "sample_in": "2\n10\n",
+      "sample_out": "2^10 = 1024",
+      "checks": [
+        {
+          "label": "Nao usa Math.pow",
+          "kind": "forbid",
+          "pattern": "Math\\.pow",
+          "hint": "Implemente potencia inteira em long sem chamar Math.pow."
+        },
+        {
+          "label": "Metodo estatico retornando long",
+          "kind": "require",
+          "pattern": "static\\s+long\\s+potencia\\s*\\(",
+          "hint": "Crie static long potencia(long base, int expoente)."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Acumulador long = 1L trata expoente 0 naturalmente sem perder precisao",
+        "detect_pattern": "long\\s+\\w+\\s*=\\s*1L?",
+        "explanation": "Iniciar o resultado em 1L faz expoente == 0 nao entrar no laco e devolver 1 corretamente, evitando erros flutuantes de Math.pow acima de 2^53."
+      }
+    },
+    {
+      "id": "EX-027",
+      "module": 4,
+      "title": "Verificador de número perfeito",
+      "java_class": "Ex027",
+      "uses_stdin": true,
+      "sample_in": "500\n",
+      "sample_out": "Perfeitos ate 500: 6 28 496",
+      "checks": [
+        {
+          "label": "Metodo somaDivisoresProprios",
+          "kind": "require",
+          "pattern": "static\\s+int\\s+somaDivisoresProprios\\s*\\(",
+          "hint": "Isole o calculo dos divisores em somaDivisoresProprios(int n)."
+        },
+        {
+          "label": "Metodo booleano ehPerfeito",
+          "kind": "require",
+          "pattern": "static\\s+boolean\\s+ehPerfeito\\s*\\(",
+          "hint": "Componha ehPerfeito(n) chamando somaDivisoresProprios(n)."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Somar pares de divisores (i e n / i) ate sqrt(n) reduz custo para O(sqrt(n))",
+        "detect_pattern": "(n\\s*/\\s*i|i\\s*\\*\\s*i\\s*<=\\s*n|n\\s*/\\s*2)",
+        "explanation": "Cada divisor i <= sqrt(n) revela o complemento n / i (cuidado apenas para nao somar duas vezes quando i * i == n)."
+      }
+    },
+    {
+      "id": "EX-028",
+      "module": 4,
+      "title": "Conversor de decimal para binário",
+      "java_class": "Ex028",
+      "uses_stdin": true,
+      "sample_in": "42\n",
+      "sample_out": "42 em binario = 101010",
+      "checks": [
+        {
+          "label": "Nao usa Integer.toBinaryString",
+          "kind": "forbid",
+          "pattern": "Integer\\.toBinaryString",
+          "hint": "Implemente divisoes sucessivas por 2 sem Integer.toBinaryString."
+        },
+        {
+          "label": "Metodo paraBinario retornando String",
+          "kind": "require",
+          "pattern": "static\\s+String\\s+paraBinario\\s*\\(",
+          "hint": "Crie static String paraBinario(int n)."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Tratar n == 0 + prefixar bits do menos ao mais significativo",
+        "detect_pattern": "n\\s*==\\s*0[\\s\\S]*?%\\s*2",
+        "explanation": "Divisoes por 2 produzem os bits de tras para frente, e n == 0 nunca entraria num while (n > 0) sem guarda inicial."
+      }
+    },
+    {
+      "id": "EX-029",
+      "module": 4,
+      "title": "Número de Armstrong (narcisista)",
+      "java_class": "Ex029",
+      "uses_stdin": true,
+      "sample_in": "1000\n",
+      "sample_out": "Armstrong ate 1000: 1 2 3 4 5 6 7 8 9 153 370 371 407",
+      "checks": [
+        {
+          "label": "Decomposicao contarDigitos + potencia",
+          "kind": "require",
+          "pattern": "contarDigitos\\s*\\(",
+          "hint": "Escreva um metodo contarDigitos(int n) reutilizavel."
+        },
+        {
+          "label": "Metodo ehArmstrong",
+          "kind": "require",
+          "pattern": "ehArmstrong\\s*\\(",
+          "hint": "Componha os auxiliares dentro de ehArmstrong(int n)."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Composicao em tres pequenos metodos elimina calculo redundante",
+        "detect_pattern": "static\\s+int\\s+contarDigitos[\\s\\S]*?static\\s+boolean\\s+ehArmstrong",
+        "explanation": "Cada metodo faz uma unica tarefa testavel isoladamente (contar digitos, elevar inteiro e somar)."
+      }
+    },
+    {
+      "id": "EX-030",
+      "module": 4,
+      "title": "Sobrecarga de métodos para cálculo de áreas",
+      "java_class": "Ex030",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Quadrado(4.0): 16.00\nRetangulo(4.0x6.5): 26.00\nCirculo(r=3.0): 28.27",
+      "checks": [
+        {
+          "label": "Sobrecarga com 3 assinaturas de calcularArea",
+          "kind": "require",
+          "pattern": "calcularArea\\s*\\([^)]*\\)[\\s\\S]*?calcularArea\\s*\\([^)]*\\)[\\s\\S]*?calcularArea\\s*\\([^)]*\\)",
+          "hint": "Declare tres metodos estaticos calcularArea variando quantidade/tipo de parametros."
+        },
+        {
+          "label": "Formata saida com Locale.US",
+          "kind": "require",
+          "pattern": "Locale\\.US",
+          "hint": "Formate as areas com %.2f e Locale.US."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Assinatura distinta por parametro extra (overloading em Java)",
+        "detect_pattern": "calcularArea\\s*\\(\\s*double\\s+\\w+\\s*,\\s*boolean\\b",
+        "explanation": "Como quadrado e circulo recebem apenas 1 medida double cada, diferenciar as assinaturas com um parametro booleano (ou tipo distinto) resolve a ambiguidade em tempo de compilacao."
+      }
+    },
+    {
+      "id": "EX-031",
+      "module": 5,
+      "title": "Estatísticas em vetor e contagem acima da média",
+      "java_class": "Ex031",
+      "uses_stdin": true,
+      "sample_in": "5\n10\n20\n30\n40\n50\n",
+      "sample_out": "Maior: 50 | Menor: 10 | Soma: 150 | Media: 30.00 | Acima da media: 2",
+      "checks": [
+        {
+          "label": "Armazena entrada em int[]",
+          "kind": "require",
+          "pattern": "new\\s+int\\s*\\[\\s*\\w+\\s*\\]",
+          "hint": "Crie um vetor int[n] antes de ler os N valores."
+        },
+        {
+          "label": "Formata media com Locale.US",
+          "kind": "require",
+          "pattern": "Locale\\.US",
+          "hint": "Exiba a media com %.2f e Locale.US."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Duas passadas: so e possivel contar acima da media apos ler todos",
+        "detect_pattern": "(v\\.length|for\\s*\\(\\s*int\\s+\\w+\\s*:\\s*v\\s*\\))[\\s\\S]*?>\\s*media",
+        "explanation": "Nao da para saber quais elementos superam a media durante a leitura; guardar em int[] viabiliza a segunda passada de contagem."
+      }
+    },
+    {
+      "id": "EX-032",
+      "module": 5,
+      "title": "Inversão de vetor in-place (sem vetor auxiliar)",
+      "java_class": "Ex032",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Original: [1, 2, 3, 4, 5, 6]\nInvertido: [6, 5, 4, 3, 2, 1]",
+      "checks": [
+        {
+          "label": "Metodo void inverter(int[])",
+          "kind": "require",
+          "pattern": "static\\s+void\\s+inverter\\s*\\(\\s*int\\[\\]",
+          "hint": "Implemente inversao in-place sem retornar novo vetor."
+        },
+        {
+          "label": "Nao aloca segundo vetor no metodo",
+          "kind": "forbid",
+          "pattern": "static\\s+void\\s+inverter[\\s\\S]*?new\\s+int\\s*\\[",
+          "hint": "Troque elementos in-place com espaco extra O(1), sem new int[]."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Dois ponteiros convergindo esq++ / dir-- em O(1) memoria",
+        "detect_pattern": "while\\s*\\(\\s*esq\\s*<\\s*dir\\s*\\)",
+        "explanation": "Trocar v[esq] com v[dir] ate esq >= dir inverte o array na metade do numero de iteracoes e zero alocacao no Heap."
+      }
+    },
+    {
+      "id": "EX-033",
+      "module": 5,
+      "title": "Busca linear com contagem e índices de ocorrência",
+      "java_class": "Ex033",
+      "uses_stdin": true,
+      "sample_in": "7\n",
+      "sample_out": "Alvo 7 encontrado nos indices: 1 3 5\nOcorrencias: 3",
+      "checks": [
+        {
+          "label": "Usa vetor especificado no enunciado",
+          "kind": "require",
+          "pattern": "4\\s*,\\s*7\\s*,\\s*2\\s*,\\s*7\\s*,\\s*9\\s*,\\s*7\\s*,\\s*1",
+          "hint": "Inicialize int[] v = {4, 7, 2, 7, 9, 7, 1}."
+        },
+        {
+          "label": "Conta total de ocorrencias",
+          "kind": "require",
+          "pattern": "\\+\\+",
+          "hint": "Incremente um contador sempre que encontrar o alvo."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Diferenciar 'nao encontrado' mantendo contagem explicita",
+        "detect_pattern": "(ocorr|cont|qtd)\\s*==\\s*0",
+        "explanation": "Registrar o contador permite informar claramente quando o alvo aparece 0 vezes, em vez de encerrar em silencio."
+      }
+    },
+    {
+      "id": "EX-034",
+      "module": 5,
+      "title": "Rotação circular de vetor para a direita em k posições",
+      "java_class": "Ex034",
+      "uses_stdin": true,
+      "sample_in": "2\n",
+      "sample_out": "Antes:  [10, 20, 30, 40, 50, 60]\nDepois: [50, 60, 10, 20, 30, 40]",
+      "checks": [
+        {
+          "label": "Normaliza rotacao com k % n",
+          "kind": "require",
+          "pattern": "%\\s*(n|v\\.length)",
+          "hint": "Normalize k = k % n para evitar deslocamentos redundantes."
+        },
+        {
+          "label": "Usa metodo auxiliar de reversao",
+          "kind": "require",
+          "pattern": "reverter\\w*\\s*\\(",
+          "hint": "Isole a reversao de trecho [ini..fim] num metodo auxiliar."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Tecnica das tres reversoes gira em O(n) tempo e O(1) espaco",
+        "detect_pattern": "reverter\\w*\\s*\\([^)]*0\\s*,\\s*n\\s*-\\s*1[\\s\\S]*?reverter\\w*\\s*\\([^)]*0\\s*,[\\s\\S]*?reverter\\w*\\s*\\([^)]*,\\s*n\\s*-\\s*1",
+        "explanation": "Reverter [0..n-1], [0..k-1] e [k..n-1] rotaciona k posicoes a direita sem array auxiliar."
+      }
+    },
+    {
+      "id": "EX-035",
+      "module": 5,
+      "title": "Remover duplicatas de vetor ordenado in-place",
+      "java_class": "Ex035",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Unicos (5): [1, 2, 5, 8, 9]",
+      "checks": [
+        {
+          "label": "Metodo int removerDuplicatas(int[])",
+          "kind": "require",
+          "pattern": "static\\s+int\\s+removerDuplicatas\\s*\\(",
+          "hint": "Retorne o novo tamanho logico do array compactado."
+        },
+        {
+          "label": "Imprime fatia logica com copyOf",
+          "kind": "require",
+          "pattern": "Arrays\\.copyOf",
+          "hint": "Use Arrays.copyOf(v, novoTam) para imprimir apenas os elementos unicos."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Dois ponteiros rapido/lento em O(n) aproveitando ordenacao",
+        "detect_pattern": "v\\s*\\[\\s*\\w+\\s*\\]\\s*!=\\s*v\\s*\\[\\s*\\w+\\s*-\\s*1\\s*\\]",
+        "explanation": "Como o vetor ja esta ordenado, basta comparar cada v[rapido] com o ultimo gravado para compactar duplicatas sem Set."
+      }
+    },
+    {
+      "id": "EX-036",
+      "module": 5,
+      "title": "Soma de matrizes e cálculo da transposta",
+      "java_class": "Ex036",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Soma (2x3):\n7 7 7\n7 7 7\nTransposta de A (3x2):\n1 4\n2 5\n3 6",
+      "checks": [
+        {
+          "label": "Metodo somar matrizes",
+          "kind": "require",
+          "pattern": "static\\s+int\\[\\]\\[\\]\\s+somar\\s*\\(",
+          "hint": "Implemente static int[][] somar(int[][] a, int[][] b)."
+        },
+        {
+          "label": "Metodo transpor matriz",
+          "kind": "require",
+          "pattern": "static\\s+int\\[\\]\\[\\]\\s+transpor\\s*\\(",
+          "hint": "Implemente static int[][] transpor(int[][] m)."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Inverter dimensoes [cols][linhas] na matriz transposta",
+        "detect_pattern": "new\\s+int\\s*\\[\\s*\\w+\\s*\\]\\s*\\[\\s*\\w+\\s*\\][\\s\\S]*?\\[\\s*j\\s*\\]\\s*\\[\\s*i\\s*\\]\\s*=",
+        "explanation": "Uma matriz M x N transposta torna-se N x M: trocar linhas e colunas exige alocar com m[0].length linhas e m.length colunas."
+      }
+    },
+    {
+      "id": "EX-037",
+      "module": 5,
+      "title": "Diagonais e verificação de matriz simétrica",
+      "java_class": "Ex037",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Diagonal principal: 15\nDiagonal secundaria: 6\nSimetrica: true",
+      "checks": [
+        {
+          "label": "Verifica simetria em metodo proprio",
+          "kind": "require",
+          "pattern": "static\\s+boolean\\s+ehSimetrica\\s*\\(",
+          "hint": "Crie static boolean ehSimetrica(int[][] m)."
+        },
+        {
+          "label": "Usa regra diagonal secundaria",
+          "kind": "require",
+          "pattern": "n\\s*-\\s*1\\s*-\\s*i|i\\s*\\+\\s*j\\s*==\\s*n\\s*-\\s*1",
+          "hint": "Na diagonal secundaria, j = n - 1 - i."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Laco unico para ambas as diagonais + meia matriz para simetria",
+        "detect_pattern": "j\\s*=\\s*i\\s*\\+\\s*1",
+        "explanation": "Na simetria (M[i][j] == M[j][i]), percorrer apenas j = i + 1 (triangulo superior) evita testar cada par duas vezes."
+      }
+    },
+    {
+      "id": "EX-038",
+      "module": 5,
+      "title": "Multiplicação de matrizes A(m x p) * B(p x n)",
+      "java_class": "Ex038",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Produto A x B (2x2):\n58 64\n139 154",
+      "checks": [
+        {
+          "label": "Metodo multiplicar(int[][], int[][])",
+          "kind": "require",
+          "pattern": "static\\s+int\\[\\]\\[\\]\\s+multiplicar\\s*\\(",
+          "hint": "Encapsule a multiplicacao em static int[][] multiplicar(...)."
+        },
+        {
+          "label": "Valida compatibilidade de dimensoes",
+          "kind": "require",
+          "pattern": "(a\\[0\\]\\.length\\s*!=\\s*b\\.length|IllegalArgumentException)",
+          "hint": "Verifique se colunas de A == linhas de B antes de multiplicar."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Tres lacos aninhados acumulando C[i][j] += A[i][k] * B[k][j]",
+        "detect_pattern": "\\+=\\s*a\\s*\\[\\s*i\\s*\\]\\s*\\[\\s*k\\s*\\]\\s*\\*\\s*b\\s*\\[\\s*k\\s*\\]\\s*\\[\\s*j\\s*\\]",
+        "explanation": "A dimensao resultante e (linhas A) x (colunas B) enquanto o laco interno k percorre a dimensao comum."
+      }
+    },
+    {
+      "id": "EX-039",
+      "module": 6,
+      "title": "Contagem de vogais, consoantes, dígitos e espaços",
+      "java_class": "Ex039",
+      "uses_stdin": true,
+      "sample_in": "Java 21 LTS na Pratica 2026\n",
+      "sample_out": "Vogais: 6 | Consoantes: 10 | Digitos: 6 | Espacos: 5",
+      "checks": [
+        {
+          "label": "Usa Character para classificacao",
+          "kind": "require",
+          "pattern": "Character\\.(toLowerCase|isDigit|isLetter)",
+          "hint": "Use metodos da classe Character (isDigit, toLowerCase)."
+        },
+        {
+          "label": "Normaliza maiusculas e minusculas",
+          "kind": "require",
+          "pattern": "toLowerCase|toUpperCase",
+          "hint": "Normalize a letra antes de comparar vogais."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "\"aeiou\".indexOf(c) >= 0 simplifica teste de vogal",
+        "detect_pattern": "\\\"aeiou\\\"\\.indexOf\\s*\\(",
+        "explanation": "Substituir cinco comparacoes OR (c=='a' || c=='e' || ...) por \"aeiou\".indexOf(c) >= 0 deixa o codigo conciso e legivel."
+      }
+    },
+    {
+      "id": "EX-040",
+      "module": 6,
+      "title": "Verificador de palíndromo em frases",
+      "java_class": "Ex040",
+      "uses_stdin": true,
+      "sample_in": "Anotaram a data da maratona\n",
+      "sample_out": "Palindromo: true",
+      "checks": [
+        {
+          "label": "Usa StringBuilder para texto limpo",
+          "kind": "require",
+          "pattern": "\\bStringBuilder\\b",
+          "hint": "Construa a string normalizada usando StringBuilder."
+        },
+        {
+          "label": "Filtra com Character.isLetterOrDigit",
+          "kind": "require",
+          "pattern": "Character\\.isLetterOrDigit",
+          "hint": "Use Character.isLetterOrDigit para ignorar espacos e pontuacao."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Normalizar + dois ponteiros sem alocar string reversa extra",
+        "detect_pattern": "while\\s*\\(\\s*esq\\s*<\\s*dir\\s*\\)",
+        "explanation": "Comparar limpo.charAt(esq) com charAt(dir) encerra na primeira diferenca sem precisar gerar um reverse() inteiro."
+      }
+    },
+    {
+      "id": "EX-041",
+      "module": 6,
+      "title": "Verificador de anagramas por contagem de frequência",
+      "java_class": "Ex041",
+      "uses_stdin": true,
+      "sample_in": "amor\nroma\n",
+      "sample_out": "Anagramas: true",
+      "checks": [
+        {
+          "label": "Usa vetor de frequencias int[26]",
+          "kind": "require",
+          "pattern": "new\\s+int\\s*\\[\\s*26\\s*\\]",
+          "hint": "Conte letras a..z em um array int[26] para manter tempo O(n)."
+        },
+        {
+          "label": "Nao ordena chars em O(n log n)",
+          "kind": "forbid",
+          "pattern": "Arrays\\.sort",
+          "hint": "Evite ordenar arrays de char; conte frequencias em tempo linear."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Somar na 1a string e subtrair na 2a usando apenas um int[26]",
+        "detect_pattern": "\\[\\s*\\w+\\s*-\\s*'a'\\s*\\]\\s*(\\+\\+|--)",
+        "explanation": "Usar um unico vetor int[26] incrementado em A e decrementado em B verifica anagramas em tempo O(n) e espaco constante."
+      }
+    },
+    {
+      "id": "EX-042",
+      "module": 6,
+      "title": "Contagem de palavras e busca da maior palavra",
+      "java_class": "Ex042",
+      "uses_stdin": true,
+      "sample_in": "   Estruturas   de dados em   Java   moderno  \n",
+      "sample_out": "Palavras: 6 | Maior palavra: Estruturas (10)",
+      "checks": [
+        {
+          "label": "Remove espacos das pontas com trim()",
+          "kind": "require",
+          "pattern": "\\.trim\\s*\\(\\s*\\)",
+          "hint": "Aplique trim() e cheque isEmpty() para evitar contar entrada vazia como 1 palavra."
+        },
+        {
+          "label": "Divide multiplos espacos com regex",
+          "kind": "require",
+          "pattern": "split\\s*\\(\\s*\\\"\\\\\\\\s\\+\\\"\\s*\\)",
+          "hint": "Use split(\"\\\\s+\") para colapsar multiplos espacos consecutivos."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Checar trim().isEmpty() evita split(\"\") devolver array de tamanho 1",
+        "detect_pattern": "\\.isEmpty\\s*\\(\\s*\\)",
+        "explanation": "Em Java, \"\".split(\"\\\\s+\") retorna um vetor com 1 string vazia [\"\"]! Testar isEmpty() antes evita contar 1 palavra falsa."
+      }
+    },
+    {
+      "id": "EX-043",
+      "module": 6,
+      "title": "Compressão Run-Length Encoding (RLE) com StringBuilder",
+      "java_class": "Ex043",
+      "uses_stdin": true,
+      "sample_in": "aaabbccccd\n",
+      "sample_out": "RLE: a3b2c4d1",
+      "checks": [
+        {
+          "label": "Usa StringBuilder em vez de +=",
+          "kind": "require",
+          "pattern": "\\bStringBuilder\\b",
+          "hint": "Concatenar string com += dentro de laco custa O(n^2); use StringBuilder."
+        },
+        {
+          "label": "Trata string vazia ou nula",
+          "kind": "require",
+          "pattern": "isEmpty\\s*\\(\\s*\\)",
+          "hint": "Retorne \"\" quando a entrada estiver vazia antes de ler charAt(0)."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Loop ate i <= s.length() (ou flush final) fecha o ultimo bloco sem codigo duplicado",
+        "detect_pattern": "(i\\s*<=\\s*s\\.length\\s*\\(\\s*\\)|\\.append\\s*\\([^)]+\\)\\s*\\.append\\s*\\(\\s*cont)",
+        "explanation": "Iterar ate i <= s.length() tratando i == s.length() como quebra de bloco fecha o ultimo grupo automaticamente no mesmo else."
+      }
+    },
+    {
+      "id": "EX-044",
+      "module": 6,
+      "title": "Cifra de César preservando maiúsculas, minúsculas e símbolos",
+      "java_class": "Ex044",
+      "uses_stdin": true,
+      "sample_in": "Java-21: Olha o Teste!\n3\n",
+      "sample_out": "Cifrado:   Mdyd-21: Rokd r Whvwh!\nDecifrado: Java-21: Olha o Teste!",
+      "checks": [
+        {
+          "label": "Usa StringBuilder na construcao",
+          "kind": "require",
+          "pattern": "\\bStringBuilder\\b",
+          "hint": "Acumule os caracteres cifrados em StringBuilder."
+        },
+        {
+          "label": "Aplica deslocamento negativo para decifrar",
+          "kind": "require",
+          "pattern": "cifrarCesar\\s*\\([^,]+,\\s*-",
+          "hint": "Reaproveite cifrarCesar(texto, -k) para decifrar."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Modulo duplamente positivo ((desloc % 26) + 26) % 26 para -k",
+        "detect_pattern": "%\\s*26\\s*\\)\\s*\\+\\s*26\\s*\\)\\s*%\\s*26",
+        "explanation": "Em Java, operador % pode devolver numero negativo quando deciframos com -k; somar 26 e tirar % 26 garante deslocamento em [0..25]."
+      }
+    },
+    {
+      "id": "EX-045",
+      "module": 6,
+      "title": "Validador de senha forte com múltiplos critérios",
+      "java_class": "Ex045",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "abc123 -> false\nsenhafraca1 -> false\nAbc12345 -> false\nJava#2026! -> true",
+      "checks": [
+        {
+          "label": "Exige tamanho minimo 8 e sem espacos",
+          "kind": "require",
+          "pattern": "<\\s*8",
+          "hint": "Rejeite imediatamente senhas nulas ou com menos de 8 caracteres."
+        },
+        {
+          "label": "Usa Character para checar categorias",
+          "kind": "require",
+          "pattern": "Character\\.isUpperCase[\\s\\S]*?Character\\.isLowerCase[\\s\\S]*?Character\\.isDigit",
+          "hint": "Valide maiuscula, minuscula, digito e caractere especial via Character."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Retornar falso imediato em espaco + flags por categoria",
+        "detect_pattern": "Character\\.isWhitespace",
+        "explanation": "Qualquer caractere fora de letra, digito ou espaco conta automaticamente como especial, dispensando regex complexa."
+      }
+    },
+    {
+      "id": "EX-046",
+      "module": 7,
+      "title": "Fatorial recursivo e contagem regressiva",
+      "java_class": "Ex046",
+      "uses_stdin": true,
+      "sample_in": "5\n",
+      "sample_out": "Contagem: 5 4 3 2 1 Fim!\n5! = 120",
+      "checks": [
+        {
+          "label": "Proibido usar lacos for ou while",
+          "kind": "forbid",
+          "pattern": "\\b(for|while)\\b",
+          "hint": "Use apenas recursao pura (sem lacos for/while)."
+        },
+        {
+          "label": "Define metodos recursivos separados",
+          "kind": "require",
+          "pattern": "static\\s+long\\s+fatorialRec[\\s\\S]*?static\\s+void\\s+regressiva",
+          "hint": "Crie fatorialRec(int n) e regressiva(int n)."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Caso base explicito antes da chamada recursiva",
+        "detect_pattern": "n\\s*<=\\s*1[\\s\\S]*?return\\s+1",
+        "explanation": "Sem caso base atingivel (n <= 1 e n <= 0), a recursao estoura a pilha com StackOverflowError."
+      }
+    },
+    {
+      "id": "EX-047",
+      "module": 7,
+      "title": "Soma de dígitos e ocorrência de dígito via recursão",
+      "java_class": "Ex047",
+      "uses_stdin": true,
+      "sample_in": "72747\n7\n",
+      "sample_out": "Soma digitos(72747) = 27\nOcorrencias de 7 = 3",
+      "checks": [
+        {
+          "label": "Sem lacos for/while nem Strings",
+          "kind": "forbid",
+          "pattern": "\\b(for|while)\\b|StringBuilder|toString",
+          "hint": "Resolva puramente com recursao matematica (n % 10 e n / 10)."
+        },
+        {
+          "label": "Usa n % 10 e n / 10 na recursao",
+          "kind": "require",
+          "pattern": "%\\s*10[\\s\\S]*?/\\s*10",
+          "hint": "Extraia o ultimo digito com n % 10 e reduza com n / 10."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Reducao recursiva de digitos sem alocacao de texto",
+        "detect_pattern": "somaDigitos\\s*\\(\\s*n\\s*/\\s*10\\s*\\)",
+        "explanation": "Decompor um numero em (ultimo digito) + problema(n / 10) funciona sem criar nenhuma String na memoria."
+      }
+    },
+    {
+      "id": "EX-048",
+      "module": 7,
+      "title": "Exponenciação rápida recursiva em O(log n)",
+      "java_class": "Ex048",
+      "uses_stdin": true,
+      "sample_in": "3\n13\n",
+      "sample_out": "3^13 = 1594323",
+      "checks": [
+        {
+          "label": "Sem lacos nem Math.pow",
+          "kind": "forbid",
+          "pattern": "\\b(for|while)\\b|Math\\.pow",
+          "hint": "Resolva por exponenciacao rapida recursiva."
+        },
+        {
+          "label": "Divide expoente por 2",
+          "kind": "require",
+          "pattern": "exp\\s*/\\s*2",
+          "hint": "Reduza o expoente pela metade a cada nivel para atingir O(log n)."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Guardar meio = potRapida(base, exp / 2) em vez de chamar 2x",
+        "detect_pattern": "long\\s+\\w+\\s*=\\s*potRapida\\s*\\(\\s*base\\s*,\\s*exp\\s*/\\s*2\\s*\\)",
+        "explanation": "Chamar potRapida(..., exp/2) * potRapida(..., exp/2) cria duas ramificacoes identicas e degrada O(log n) de volta para O(n)!"
+      }
+    },
+    {
+      "id": "EX-049",
+      "module": 7,
+      "title": "Inversão de string e palíndromo recursivos",
+      "java_class": "Ex049",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Inverso de 'recursao' = oasrucer\n'radar' palindromo? true\n'java' palindromo? false",
+      "checks": [
+        {
+          "label": "Sem lacos nem StringBuilder.reverse",
+          "kind": "forbid",
+          "pattern": "\\b(for|while)\\b|\\.reverse\\s*\\(",
+          "hint": "Implemente inverterRec e palindromoRec puramente com recursao."
+        },
+        {
+          "label": "Define inverterRec e palindromoRec",
+          "kind": "require",
+          "pattern": "static\\s+String\\s+inverterRec[\\s\\S]*?static\\s+boolean\\s+palindromoRec",
+          "hint": "Escreva ambos os metodos recursivos."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Indices esq/dir em palindromoRec evitam substring O(n^2)",
+        "detect_pattern": "palindromoRec\\s*\\(\\s*s\\s*,\\s*esq\\s*\\+\\s*1\\s*,\\s*dir\\s*-\\s*1\\s*\\)",
+        "explanation": "Passar indices esq+1 e dir-1 verifica palindromo sem copiar fatias da String a cada passo."
+      }
+    },
+    {
+      "id": "EX-050",
+      "module": 7,
+      "title": "Torre de Hanói (movimentos e contagem)",
+      "java_class": "Ex050",
+      "uses_stdin": true,
+      "sample_in": "3\n",
+      "sample_out": "Mover disco 1: A -> C\nMover disco 2: A -> B\nMover disco 1: C -> B\nMover disco 3: A -> C\nMover disco 1: B -> A\nMover disco 2: B -> C\nMover disco 1: A -> C\nTotal de movimentos: 7",
+      "checks": [
+        {
+          "label": "Sem lacos for/while",
+          "kind": "forbid",
+          "pattern": "\\b(for|while)\\b",
+          "hint": "Resolva a Torre de Hanoi por recursao dupla."
+        },
+        {
+          "label": "Retorna total de movimentos na assinatura int",
+          "kind": "require",
+          "pattern": "static\\s+int\\s+hanoi\\s*\\(",
+          "hint": "Retorne a soma dos movimentos das duas subarvores + 1."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Contar movimentos no proprio retorno sem variavel global",
+        "detect_pattern": "int\\s+\\w+\\s*=\\s*hanoi\\s*\\([\\s\\S]*?(\\+=|\\+\\s*1\\s*\\+)\\s*hanoi\\s*\\(",
+        "explanation": "Retornar m1 + 1 + m2 mantem a funcao pura, comprovando 2^n - 1 movimentos sem estado mutavel estatico."
+      }
+    },
+    {
+      "id": "EX-051",
+      "module": 8,
+      "title": "Classe Retangulo encapsulada com invariante > 0",
+      "java_class": "Ex051",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Retangulo[4.00 x 3.00] area=12.00 perimetro=14.00 quadrado=false\nRetangulo[8.00 x 6.00] area=48.00 perimetro=28.00 quadrado=false",
+      "checks": [
+        {
+          "label": "Atributos encapsulados como private",
+          "kind": "require",
+          "pattern": "private\\s+(final\\s+)?double\\s+largura[\\s\\S]*?private\\s+(final\\s+)?double\\s+altura",
+          "hint": "Declare largura e altura como private na classe Retangulo."
+        },
+        {
+          "label": "Valida dimensoes positivas no construtor",
+          "kind": "require",
+          "pattern": "IllegalArgumentException",
+          "hint": "Lance IllegalArgumentException para largura/altura ou fator <= 0."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Objeto imutavel: escalar() retorna novo Retangulo em vez de mutar",
+        "detect_pattern": "return\\s+new\\s+Retangulo\\s*\\(",
+        "explanation": "Retornar uma nova instancia em escalar() preserva o estado original imutavel (private final) e evita efeitos colaterais."
+      }
+    },
+    {
+      "id": "EX-052",
+      "module": 8,
+      "title": "Classe Relogio com avanço de segundos e rollover 24h",
+      "java_class": "Ex052",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Inicial: 23:59:50\n+25s:    00:00:15\n+3661s:  01:01:16",
+      "checks": [
+        {
+          "label": "Define metodo avancarSegundos(int)",
+          "kind": "require",
+          "pattern": "void\\s+avancarSegundos\\s*\\(\\s*int\\b",
+          "hint": "Implemente avancarSegundos(int qtd) na classe Relogio."
+        },
+        {
+          "label": "Sobrescreve toString() com zero a esquerda",
+          "kind": "require",
+          "pattern": "public\\s+String\\s+toString\\s*\\([\\s\\S]*?%02d",
+          "hint": "Sobrescreva toString() formatando HH:MM:SS."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Representacao canonica unica totalSegundos % 86400",
+        "detect_pattern": "86400",
+        "explanation": "Guardar apenas totalSegundos (0..86399) reduz qualquer avanco de horas/dias a uma soma modulo 86400, eliminando cascata de ifs."
+      }
+    },
+    {
+      "id": "EX-053",
+      "module": 8,
+      "title": "Classe ContadorLimitado com faixa segura",
+      "java_class": "Ex053",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Inicial=2 | +2 inc -> 3 | dec -> 2 | +3 dec -> 0 | reset -> 0",
+      "checks": [
+        {
+          "label": "Garante invariante no construtor",
+          "kind": "require",
+          "pattern": "min\\s*>\\s*max|inicial\\s*<\\s*min",
+          "hint": "Valide min <= inicial <= max ao construir ContadorLimitado."
+        },
+        {
+          "label": "Campos encapsulados como private",
+          "kind": "require",
+          "pattern": "private\\s+(final\\s+)?int\\s+min[\\s\\S]*?private\\s+int\\s+valor",
+          "hint": "Mantenha min, max e valor encapsulados como private."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Retorno boolean em incrementar/decrementar indica se houve alteracao",
+        "detect_pattern": "boolean\\s+incrementar\\s*\\(\\s*\\)",
+        "explanation": "Devolver boolean informa ao chamador se o limite foi respeitado em silencio ou se o contador realmente mudou."
+      }
+    },
+    {
+      "id": "EX-054",
+      "module": 8,
+      "title": "Classe Produto com controle de estoque, equals e hashCode",
+      "java_class": "Ex054",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Produto{codigo='P10', nome='Teclado', estoque=5}\nBaixar 8: false | Baixar 3: true | Estoque final: 2\nMesmo codigo iguais? true",
+      "checks": [
+        {
+          "label": "Sobrescreve equals e hashCode baseados em codigo",
+          "kind": "require",
+          "pattern": "public\\s+boolean\\s+equals\\s*\\([\\s\\S]*?public\\s+int\\s+hashCode\\s*\\(",
+          "hint": "Implemente equals(Object) e hashCode() comparando exclusivamente codigo."
+        },
+        {
+          "label": "Baixa condicionada ao saldo disponivel",
+          "kind": "require",
+          "pattern": "boolean\\s+baixar\\s*\\(",
+          "hint": "Retorne false se qtd <= 0 ou qtd > estoque."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Contrato equals + hashCode alinhado com identidade imutavel",
+        "detect_pattern": "Objects\\.hash\\s*\\(\\s*codigo\\s*\\)",
+        "explanation": "Usar apenas o campo imutavel 'codigo' em Objects.equals/hash impede que produtos desaparecam de HashSets/HashMaps se nome ou estoque mudarem."
+      }
+    },
+    {
+      "id": "EX-055",
+      "module": 8,
+      "title": "Classe ContaSimples com saldo em centavos e transferência",
+      "java_class": "Ex055",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Antes:  C1=150.00 | C2=20.00\nTransf 200.00: false\nTransf 45.50:  true\nDepois: C1=104.50 | C2=65.50",
+      "checks": [
+        {
+          "label": "Usa long para saldo em centavos",
+          "kind": "require",
+          "pattern": "private\\s+long\\s+saldo",
+          "hint": "Armazene saldo em centavos usando long, nao double."
+        },
+        {
+          "label": "Protege contra transferencia para si mesmo",
+          "kind": "require",
+          "pattern": "destino\\s*==\\s*this|this\\s*==\\s*destino",
+          "hint": "Recuse destino == null ou destino == this em transferirPara."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Dinheiro em centavos inteiros + atomicidade sacar antes de depositar",
+        "detect_pattern": "if\\s*\\(\\s*!\\s*sacar\\s*\\(",
+        "explanation": "Operar em centavos (long) elimina erros como 0.1 + 0.2 != 0.3, e testar sacar() antes de depositar() garante atomicidade se faltar saldo."
+      }
+    },
+    {
+      "id": "EX-056",
+      "module": 8,
+      "title": "Composição: ItemPedido e Carrinho (array encapsulado)",
+      "java_class": "Ex056",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Itens apos adicionar 3: 3 | Total: 259.70\nRemover Mouse: true | Itens: 2 | Total: 179.80",
+      "checks": [
+        {
+          "label": "Nao usa ArrayList ainda no Modulo 08",
+          "kind": "forbid",
+          "pattern": "\\bArrayList\\b",
+          "hint": "Use array fixo ItemPedido[10] e contador de tamanho neste modulo."
+        },
+        {
+          "label": "Composicao entre ItemPedido e Carrinho",
+          "kind": "require",
+          "pattern": "ItemPedido\\[\\]",
+          "hint": "Encapsule um vetor ItemPedido[] privado dentro de Carrinho."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Compactacao apos remocao + limpeza da ultima referencia",
+        "detect_pattern": "\\[\\s*--?\\s*tamanho\\s*\\]\\s*=\\s*null",
+        "explanation": "Apos deslocar os itens seguintes a esquerda, anular a ultima casa liberada evita manter referencias zumbis na memoria."
+      }
+    },
+    {
+      "id": "EX-057",
+      "module": 9,
+      "title": "Enum rico: Prioridade com código, SLA e busca segura",
+      "java_class": "Ex057",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "BAIXA -> nivel 1 (SLA 72h)\nMEDIA -> nivel 2 (SLA 24h)\nALTA -> nivel 3 (SLA 8h)\nCRITICA -> nivel 4 (SLA 2h)\nBusca nivel 3: ALTA",
+      "checks": [
+        {
+          "label": "Usa enum com campos privados finais",
+          "kind": "require",
+          "pattern": "enum\\s+Prioridade[\\s\\S]*?private\\s+final\\s+int",
+          "hint": "Associe nivel e slaHoras em campos private final dentro do enum."
+        },
+        {
+          "label": "Metodo estatico porNivel usando values()",
+          "kind": "require",
+          "pattern": "static\\s+Prioridade\\s+porNivel[\\s\\S]*?values\\s*\\(\\s*\\)",
+          "hint": "Implemente porNivel percorrendo values()."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Enum rico substitui switch espalhados por comportamento encapsulado",
+        "detect_pattern": "BAIXA\\s*\\(\\s*1\\s*,\\s*72\\s*\\)",
+        "explanation": "Cada constante enum pode carregar seus proprios metadados de dominio (codigo, SLA), garantindo seguranca de tipos em compilacao."
+      }
+    },
+    {
+      "id": "EX-058",
+      "module": 9,
+      "title": "Classe abstrata FormaGeometrica e polimorfismo",
+      "java_class": "Ex058",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Circulo(r=2.0) area = 12.57\nRetangulo(4.0x3.0) area = 12.00\nTriangulo(3.0x4.0) area = 6.00\nSoma das areas = 30.57",
+      "checks": [
+        {
+          "label": "Base abstract class FormaGeometrica",
+          "kind": "require",
+          "pattern": "abstract\\s+class\\s+FormaGeometrica",
+          "hint": "Declare FormaGeometrica como abstract class com abstract double calcularArea()."
+        },
+        {
+          "label": "Usa polimorfismo em FormaGeometrica[]",
+          "kind": "require",
+          "pattern": "FormaGeometrica\\[\\]",
+          "hint": "Agrupe Circulo, Retangulo e TrianguloRetangulo num vetor polimorfico."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Despacho dinamico sem instanceof / if-else por tipo concreto",
+        "detect_pattern": "for\\s*\\(\\s*FormaGeometrica\\s+\\w+\\s*:",
+        "explanation": "Percorrer FormaGeometrica[] chamando calcularArea() delega automaticamente para a subclasse correta em runtime."
+      }
+    },
+    {
+      "id": "EX-059",
+      "module": 9,
+      "title": "Ordenação natural com Comparable<Aluno>",
+      "java_class": "Ex059",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "1. Bruno (9.2)\n2. Carla (8.5)\n3. Daniel (8.5)\n4. Ana (7.0)",
+      "checks": [
+        {
+          "label": "Implementa Comparable<Aluno>",
+          "kind": "require",
+          "pattern": "implements\\s+Comparable\\s*<\\s*Aluno\\s*>",
+          "hint": "Faca Aluno implementar Comparable<Aluno>."
+        },
+        {
+          "label": "Ordena via Arrays.sort",
+          "kind": "require",
+          "pattern": "Arrays\\.sort",
+          "hint": "Use java.util.Arrays.sort sobre o vetor de alunos."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Double.compare evita erro de subtracao (nota1 - nota2) arredondada em int",
+        "detect_pattern": "Double\\.compare\\s*\\(",
+        "explanation": "Subtrair doubles e converter para int (ex.: 8.7 - 8.2 -> 0) quebra a ordenacao! Double.compare e seguro e desempata por nome quando == 0."
+      }
+    },
+    {
+      "id": "EX-060",
+      "module": 9,
+      "title": "Desacoplamento via interface Notificador",
+      "java_class": "Ex060",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "[EMAIL -> dev@site.com] Build falhou\n[SMS -> +5531999] Build falhou\n[LOG -> stdout] dev@site.com: Build falhou",
+      "checks": [
+        {
+          "label": "Define contrato interface Notificador",
+          "kind": "require",
+          "pattern": "interface\\s+Notificador",
+          "hint": "Crie a interface Notificador desacoplando o ServicoAlerta."
+        },
+        {
+          "label": "ServicoAlerta depende apenas da abstracao",
+          "kind": "require",
+          "pattern": "private\\s+final\\s+Notificador\\[\\]",
+          "hint": "Injete Notificador[] no construtor de ServicoAlerta sem acoplar classes concretas."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Injecao de dependencia pela interface (Principio D do SOLID)",
+        "detect_pattern": "implements\\s+Notificador",
+        "explanation": "Novos canais (WhatsApp, Slack) entram sem modificar uma linha sequer dentro de ServicoAlerta."
+      }
+    },
+    {
+      "id": "EX-061",
+      "module": 9,
+      "title": "Padrão Strategy clássico com interface CriterioFiltro<T>",
+      "java_class": "Ex061",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Categoria 'Periferico': 2\nPreco <= 100.00: 2",
+      "checks": [
+        {
+          "label": "Interface generica Criterio<T>",
+          "kind": "require",
+          "pattern": "interface\\s+Criterio\\s*<\\s*T\\s*>",
+          "hint": "Parametrize a interface de filtro com <T>."
+        },
+        {
+          "label": "Metodo generico contarSe",
+          "kind": "require",
+          "pattern": "<\\s*T\\s*>\\s+int\\s+contarSe\\s*\\(",
+          "hint": "Receba Criterio<T> no metodo contarSe para evitar lacos duplicados."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Padrao Strategy parametriza a regra de filtragem mantendo um unico laco",
+        "detect_pattern": "criterio\\.aceita\\s*\\(",
+        "explanation": "Separar 'como percorrer o vetor' de 'qual regra testar' elimina duplicacao de codigo entre filtros."
+      }
+    },
+    {
+      "id": "EX-062",
+      "module": 9,
+      "title": "Árvore de expressões com sealed interface, record e switch (Java 21)",
+      "java_class": "Ex062",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Expressao: ((2 + 3) * 4) = 20",
+      "checks": [
+        {
+          "label": "Usa sealed interface + record (Java 21)",
+          "kind": "require",
+          "pattern": "sealed\\s+interface\\s+Expr\\s+permits[\\s\\S]*?\\brecord\\b",
+          "hint": "Combine sealed interface Expr permits Numero, Soma, Mult com records."
+        },
+        {
+          "label": "Pattern matching exaustivo no switch",
+          "kind": "require",
+          "pattern": "case\\s+Numero\\s*\\(",
+          "hint": "Desconstrua Numero, Soma e Mult diretamente nos casos do switch."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Switch exaustivo sobre tipos selados dispensa default defensivo",
+        "detect_pattern": "return\\s+switch\\s*\\(\\s*e\\s*\\)",
+        "explanation": "Quando a hierarquia e sealed, o compilador garante que todos os subtipos foram tratados no switch."
+      }
+    },
+    {
+      "id": "EX-063",
+      "module": 10,
+      "title": "Parser resiliente de inteiros com try/catch",
+      "java_class": "Ex063",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Validos: 3 (soma=30) | Invalidos: 3",
+      "checks": [
+        {
+          "label": "Captura NumberFormatException no try/catch",
+          "kind": "require",
+          "pattern": "catch\\s*\\(\\s*NumberFormatException\\b",
+          "hint": "Capture especificamente NumberFormatException em vez de Exception generica."
+        },
+        {
+          "label": "Usa Integer.parseInt dentro do try",
+          "kind": "require",
+          "pattern": "try\\s*\\{[\\s\\S]*?Integer\\.parseInt",
+          "hint": "Proteja cada conversao isoladamente dentro do laco."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Try dentro do laco isola falhas parciais em vez de abortar o lote",
+        "detect_pattern": "\\bfor\\s*\\([\\s\\S]*?try\\s*\\{[\\s\\S]*?catch\\s*\\(",
+        "explanation": "Colocar o try fora do laco abortaria no primeiro token invalido; dentro do laco permite recuperar todos os validos."
+      }
+    },
+    {
+      "id": "EX-064",
+      "module": 10,
+      "title": "Exceções de domínio customizadas em RepositorioFixo",
+      "java_class": "Ex064",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Erro insercao: Limite de 2 itens atingido\nErro busca: Chave 'Z' nao encontrada",
+      "checks": [
+        {
+          "label": "Cria duas excecoes customizadas",
+          "kind": "require",
+          "pattern": "CapacidadeExcedidaException[\\s\\S]*?ElementoNaoEncontradoException",
+          "hint": "Declare ambas as subclasses de RuntimeException."
+        },
+        {
+          "label": "Define serialVersionUID nas excecoes",
+          "kind": "require",
+          "pattern": "serialVersionUID",
+          "hint": "Adicione private static final long serialVersionUID = 1L; evitando aviso -Xlint:serial."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Excecoes de dominio expressivas + serialVersionUID zerando -Xlint",
+        "detect_pattern": "extends\\s+RuntimeException[\\s\\S]*?serialVersionUID",
+        "explanation": "Cada erro de negocio passa a ter tipo e mensagem claros em vez de retornar codigo magico -1."
+      }
+    },
+    {
+      "id": "EX-065",
+      "module": 10,
+      "title": "Pilha fixa validando overflow e underflow via exceção",
+      "java_class": "Ex065",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Pop: 20 | Pop: 10\nUnderflow capturado: Pilha vazia\nOverflow capturado: Pilha cheia (cap=1)",
+      "checks": [
+        {
+          "label": "Valida capacidade inicial com IllegalArgumentException",
+          "kind": "require",
+          "pattern": "IllegalArgumentException",
+          "hint": "Rejeite cap <= 0 no construtor."
+        },
+        {
+          "label": "Sinaliza overflow/underflow com IllegalStateException",
+          "kind": "require",
+          "pattern": "IllegalStateException",
+          "hint": "Lance IllegalStateException quando push cheia ou pop vazia."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Diferenciar erro de argumento (IllegalArgument) vs estado (IllegalState)",
+        "detect_pattern": "IllegalArgumentException[\\s\\S]*?IllegalStateException",
+        "explanation": "Semantica padrao da JDK: parametro invalido na criacao usa IllegalArgumentException; violar capacidade no estado atual usa IllegalStateException."
+      }
+    },
+    {
+      "id": "EX-066",
+      "module": 10,
+      "title": "AutoCloseable e try-with-resources garantido em falhas",
+      "java_class": "Ex066",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "[db1] aberta\n[db1] executando SELECT 1\n[db1] fechada\n[db2] aberta\n[db2] fechada\nFalha capturada: Query invalida",
+      "checks": [
+        {
+          "label": "Implementa AutoCloseable",
+          "kind": "require",
+          "pattern": "implements\\s+AutoCloseable",
+          "hint": "Faca ConexaoSimulada implementar java.lang.AutoCloseable."
+        },
+        {
+          "label": "Usa try-with-resources",
+          "kind": "require",
+          "pattern": "try\\s*\\(\\s*(var|ConexaoSimulada)\\b",
+          "hint": "Instancie dentro de try (...) para garantir fechamento automatico."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "close() deterministico executa antes mesmo de o catch externo rodar",
+        "detect_pattern": "try\\s*\\(\\s*(var|ConexaoSimulada)[\\s\\S]*?\\)\\s*\\{[\\s\\S]*?catch\\s*\\(",
+        "explanation": "Try-with-resources elimina esquecimentos de cleanup em excecoes e funciona melhor que finally manual."
+      }
+    },
+    {
+      "id": "EX-067",
+      "module": 11,
+      "title": "ArrayList, Iterator para remoção segura e Comparator",
+      "java_class": "Ex067",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Pendentes ordenadas: [Deploy (p=1), Testes (p=2), Docs (p=3)]",
+      "checks": [
+        {
+          "label": "Remove com Iterator explicito",
+          "kind": "require",
+          "pattern": "Iterator\\s*<[\\s\\S]*?\\.remove\\s*\\(",
+          "hint": "Use Iterator<Tarefa> e it.remove() para remover durante a travessia."
+        },
+        {
+          "label": "Ordena pendentes com Comparator",
+          "kind": "require",
+          "pattern": "\\bComparator\\b",
+          "hint": "Ordene por prioridade crescente com Comparator."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Iterator.remove() evita ConcurrentModificationException",
+        "detect_pattern": "it\\.remove\\s*\\(\\s*\\)",
+        "explanation": "Chamar lista.remove(...) dentro de um for-each lanca ConcurrentModificationException; apenas Iterator.remove() e seguro nessa travessia."
+      }
+    },
+    {
+      "id": "EX-068",
+      "module": 11,
+      "title": "Operações de conjuntos com HashSet (união, interseção, diferença)",
+      "java_class": "Ex068",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Uniao:     [docker, git, java, linux, python, sql]\nIntersecao:[git, java]\nDif. Sim.: [docker, linux, python, sql]",
+      "checks": [
+        {
+          "label": "Usa HashSet e TreeSet para ordenacao",
+          "kind": "require",
+          "pattern": "HashSet[\\s\\S]*?TreeSet",
+          "hint": "Calcule com HashSet em O(1) medio e exiba ordenado em TreeSet."
+        },
+        {
+          "label": "Opera com metodos em lote de Set",
+          "kind": "require",
+          "pattern": "retainAll",
+          "hint": "Use addAll (uniao), retainAll (intersecao) e removeAll (diferenca)."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Diferenca simetrica como (A U B) - (A ∩ B) com copias defensivas",
+        "detect_pattern": "new\\s+HashSet\\s*<>\\s*\\([^)]+\\)[\\s\\S]*?removeAll\\s*\\(",
+        "explanation": "Operacoes de Set em Java mutam o receptor; clonar num novo HashSet preserva A e B intactos."
+      }
+    },
+    {
+      "id": "EX-069",
+      "module": 11,
+      "title": "Contador de frequência de palavras com HashMap e ranking Top-3",
+      "java_class": "Ex069",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Top 3: [java=4, go=2, python=2]",
+      "checks": [
+        {
+          "label": "Conta frequencias em HashMap",
+          "kind": "require",
+          "pattern": "HashMap\\s*<[\\s\\S]*?(getOrDefault|merge)",
+          "hint": "Use HashMap com getOrDefault ou merge para somar ocorrencias."
+        },
+        {
+          "label": "Desempata por chave alfabetica",
+          "kind": "require",
+          "pattern": "compareTo\\s*\\(",
+          "hint": "Quando as frequencias empatarem, compare as palavras alfabeticamente."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Ordenar entrySet() por valor desc e chave asc + subList",
+        "detect_pattern": "Integer\\.compare\\s*\\(\\s*b\\.getValue\\(\\)\\s*,\\s*a\\.getValue\\(\\)\\s*\\)",
+        "explanation": "Mapas Hash nao tem ordenacao por valor; transferir entrySet para ArrayList permite ranking deterministico."
+      }
+    },
+    {
+      "id": "EX-070",
+      "module": 11,
+      "title": "Cache LRU de capacidade fixa com LinkedHashMap",
+      "java_class": "Ex070",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Chaves iniciais: [A, B, C]\nApos acessar A e inserir D: [C, A, D]",
+      "checks": [
+        {
+          "label": "Estende LinkedHashMap com accessOrder=true",
+          "kind": "require",
+          "pattern": "extends\\s+LinkedHashMap[\\s\\S]*?true\\s*\\)",
+          "hint": "Passe (capacidade + 1, 0.75f, true) ao super construtor para habilitar ordem de acesso."
+        },
+        {
+          "label": "Sobrescreve removeEldestEntry com serialVersionUID",
+          "kind": "require",
+          "pattern": "(serialVersionUID[\\s\\S]*?removeEldestEntry|removeEldestEntry[\\s\\S]*?serialVersionUID)",
+          "hint": "Implemente removeEldestEntry retornando size() > capacidade e declare serialVersionUID."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Cache LRU nativo em 10 linhas aproveitando LinkedHashMap(..., 0.75f, true)",
+        "detect_pattern": "size\\s*\\(\\s*\\)\\s*>\\s*capacidade",
+        "explanation": "Com accessOrder=true, qualquer get() move a chave acessada para o final da lista duplamente ligada interna."
+      }
+    },
+    {
+      "id": "EX-071",
+      "module": 11,
+      "title": "Índice remissivo ordenado com TreeMap e TreeSet",
+      "java_class": "Ex071",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "codigo -> [1, 3]\ndados -> [1, 2]\njava -> [1, 2, 3]\ntestes -> [2]",
+      "checks": [
+        {
+          "label": "Usa TreeMap externo e TreeSet interno",
+          "kind": "require",
+          "pattern": "TreeMap[\\s\\S]*?TreeSet",
+          "hint": "Combine TreeMap<String, Set<Integer>> com valores TreeSet."
+        },
+        {
+          "label": "Separa palavras por espacos com split",
+          "kind": "require",
+          "pattern": "split\\s*\\(\\s*\\\"\\\\\\\\s\\+\\\"\\s*\\)",
+          "hint": "Quebre cada linha em palavras usando split(\"\\\\s+\")."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "computeIfAbsent evita boilerplate de inicializar colecao por chave",
+        "detect_pattern": "computeIfAbsent",
+        "explanation": "Numa unica chamada indice.computeIfAbsent(p, k -> new TreeSet<>()).add(linha) cria o conjunto quando ausente e adiciona a linha."
+      }
+    },
+    {
+      "id": "EX-072",
+      "module": 11,
+      "title": "Validador de delimitadores balanceados com ArrayDeque",
+      "java_class": "Ex072",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "{[a + (b * c)]} -> true\n([)] -> false\n((1+2) -> false",
+      "checks": [
+        {
+          "label": "Usa ArrayDeque pela interface Deque",
+          "kind": "require",
+          "pattern": "ArrayDeque",
+          "hint": "Prefira ArrayDeque<Character> em vez da classe legada Stack."
+        },
+        {
+          "label": "Verifica pilha vazia ao final",
+          "kind": "require",
+          "pattern": "isEmpty\\s*\\(\\s*\\)",
+          "hint": "Expressoes como \"((1+2)\" sobram aberturas na pilha; retorne pilha.isEmpty()."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Checar isEmpty() antes de pop() e no retorno final evita falsa aprovacao",
+        "detect_pattern": "pilha\\.isEmpty\\s*\\(\\s*\\)\\s*(\\|\\||\\))",
+        "explanation": "Um fechamento sem abertura gera excecao se chamar pop() direto; e sobrar algo na pilha no fim tambem invalida a expressao."
+      }
+    },
+    {
+      "id": "EX-073",
+      "module": 11,
+      "title": "Fila de prioridade determinística (PriorityQueue + FIFO no empate)",
+      "java_class": "Ex073",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Atendido: C2 (urg=1)\nAtendido: C4 (urg=1)\nAtendido: C1 (urg=2)\nAtendido: C3 (urg=3)",
+      "checks": [
+        {
+          "label": "Usa PriorityQueue com Comparator",
+          "kind": "require",
+          "pattern": "PriorityQueue",
+          "hint": "Use PriorityQueue<Chamado> com comparador customizado."
+        },
+        {
+          "label": "Desempata por ordem de sequencia",
+          "kind": "require",
+          "pattern": "sequencia",
+          "hint": "PriorityQueue nao garante FIFO no empate: adicione sequencia crescente."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Campo sequencia restaura determinismo FIFO em PriorityQueue",
+        "detect_pattern": "Long\\.compare\\s*\\(\\s*a\\.sequencia",
+        "explanation": "Heap binario rearranja nos iguais arbitrariamente; comparar um contador de insercao no empate garante ordem FIFO."
+      }
+    },
+    {
+      "id": "EX-074",
+      "module": 12,
+      "title": "Estatísticas de arquivo texto (.txt) com java.nio.file.Files",
+      "java_class": "Ex074",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Linhas: 3 | Palavras: 11 | Caracteres: 58\nLinha mais longa: Java 21 com arquivos NIO",
+      "checks": [
+        {
+          "label": "Usa API moderna java.nio.file.Files + UTF-8",
+          "kind": "require",
+          "pattern": "Files\\.readAllLines[\\s\\S]*?StandardCharsets\\.UTF_8",
+          "hint": "Leia linhas com Files.readAllLines(..., StandardCharsets.UTF_8)."
+        },
+        {
+          "label": "Apaga arquivo temporario no finally",
+          "kind": "require",
+          "pattern": "finally[\\s\\S]*?Files\\.deleteIfExists",
+          "hint": "Sempre remova temporarios com Files.deleteIfExists dentro de finally."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Files.createTempFile + finally evita poluir diretorio de trabalho",
+        "detect_pattern": "Files\\.createTempFile\\s*\\(",
+        "explanation": "Usar temporario + UTF-8 explicito + deleteIfExists no finally funciona igual em Windows e Linux."
+      }
+    },
+    {
+      "id": "EX-075",
+      "module": 12,
+      "title": "Leitura, filtragem e gravação de CSV",
+      "java_class": "Ex075",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Aprovados gravados (2):\nnome;nota;status\nAna;8.5;APROVADO\nCarla;9.0;APROVADO",
+      "checks": [
+        {
+          "label": "Ignora cabecalho ao processar CSV",
+          "kind": "require",
+          "pattern": "int\\s+i\\s*=\\s*1",
+          "hint": "Comece do indice 1 para pular a linha de cabecalho nome;nota."
+        },
+        {
+          "label": "Grava resultado com Files.write",
+          "kind": "require",
+          "pattern": "Files\\.write",
+          "hint": "Escreva a lista filtrada com Files.write(..., StandardCharsets.UTF_8)."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Separar cabecalho de dados + limpeza garantida dos dois temporarios",
+        "detect_pattern": "split\\s*\\(\\s*\\\";\\\"\\s*\\)[\\s\\S]*?Double\\.parseDouble",
+        "explanation": "Converter explicitamente o campo numerico permite aplicar o corte >= 7.0 com precisao antes de emitir o status."
+      }
+    },
+    {
+      "id": "EX-076",
+      "module": 12,
+      "title": "Parser de arquivo de configuração chave=valor (.conf)",
+      "java_class": "Ex076",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "app.nome = MeuSistema\ndb.url = jdbc:h2:mem:app?mode=strict\nservidor.porta = 8080",
+      "checks": [
+        {
+          "label": "Ignora comentarios # e linhas vazias",
+          "kind": "require",
+          "pattern": "startsWith\\s*\\(\\s*\\\"#\\\"\\s*\\)",
+          "hint": "Descarte linhas vazias ou iniciadas por '#'."
+        },
+        {
+          "label": "Usa indexOf('=') em vez de split('=')",
+          "kind": "require",
+          "pattern": "indexOf\\s*\\(\\s*'='\\s*\\)",
+          "hint": "Prefira indexOf('=') + substring para preservar '=' dentro de URLs."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "indexOf('=') preserva sinais de igual internos no valor da URL",
+        "detect_pattern": "substring\\s*\\(\\s*0\\s*,\\s*eq\\s*\\)[\\s\\S]*?substring\\s*\\(\\s*eq\\s*\\+\\s*1\\s*\\)",
+        "explanation": "split(\"=\") quebraria \"jdbc:h2:mem:app?mode=strict\" ao meio! Cortar so no primeiro '=' resolve o caso."
+      }
+    },
+    {
+      "id": "EX-077",
+      "module": 13,
+      "title": "Busca binária segura e Lower Bound (primeira ocorrência)",
+      "java_class": "Ex077",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Busca 15 -> indice: 4\nPrimeira ocorrencia de 7 -> indice: 1\nBusca 99 -> indice: -1",
+      "checks": [
+        {
+          "label": "Implementa buscaBinaria e primeiraOcorrencia",
+          "kind": "require",
+          "pattern": "buscaBinaria[\\s\\S]*?primeiraOcorrencia",
+          "hint": "Escreva os dois metodos solicitados."
+        },
+        {
+          "label": "Usa busca binaria sem laco linear",
+          "kind": "require",
+          "pattern": "esq\\s*\\+\\s*\\(\\s*dir\\s*-\\s*esq\\s*\\)\\s*/\\s*2",
+          "hint": "Calcule o meio com esq + (dir - esq) / 2."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Meio seguro sem overflow + recuar dir = meio - 1 no lower bound",
+        "detect_pattern": "resp\\s*=\\s*meio\\s*;[\\s\\S]*?dir\\s*=\\s*meio\\s*-\\s*1",
+        "explanation": "Ao achar o alvo em primeiraOcorrencia, salvar candidato e continuar na metade esquerda acha a primeira posicao ainda em O(log n)."
+      }
+    },
+    {
+      "id": "EX-078",
+      "module": 13,
+      "title": "Bubble Sort otimizado com contagem de operações",
+      "java_class": "Ex078",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Quase ordenado: [1, 2, 3, 4, 5] | comps=7 trocas=1\nInvertido:      [1, 2, 3, 4, 5] | comps=10 trocas=10",
+      "checks": [
+        {
+          "label": "Implementa parada antecipada",
+          "kind": "require",
+          "pattern": "if\\s*\\(\\s*!\\s*\\w+\\s*\\)\\s*break",
+          "hint": "Use flag booleana para interromper quando o vetor ja estiver ordenado."
+        },
+        {
+          "label": "Contabiliza comparacoes e trocas",
+          "kind": "require",
+          "pattern": "comps\\+\\+[\\s\\S]*?trocas\\+\\+",
+          "hint": "Retorne as contagens exatas das duas metricas."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Otimizacao de parada antecipada reduz melhor caso de O(n^2) para O(n)",
+        "detect_pattern": "boolean\\s+(houveTroca|mudou|trocou)\\s*=\\s*false",
+        "explanation": "Se nenhuma troca ocorre numa passada completa, todo elemento ja esta ordenado e novas passadas seriam desperdicio."
+      }
+    },
+    {
+      "id": "EX-079",
+      "module": 13,
+      "title": "Selection Sort e Insertion Sort no mesmo conjunto de dados",
+      "java_class": "Ex079",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Selection: [11, 12, 22, 25, 34, 64, 90]\nInsertion: [11, 12, 22, 25, 34, 64, 90]",
+      "checks": [
+        {
+          "label": "Implementa selectionSort e insertionSort",
+          "kind": "require",
+          "pattern": "selectionSort[\\s\\S]*?insertionSort",
+          "hint": "Escreva os dois metodos no mesmo arquivo."
+        },
+        {
+          "label": "Clona entrada com Arrays.copyOf",
+          "kind": "require",
+          "pattern": "Arrays\\.copyOf",
+          "hint": "Passe copias independentes para que o segundo algoritmo nao receba vetor ja ordenado."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Clonar o array antes de testar o segundo algoritmo evita falso benchmark",
+        "detect_pattern": "Arrays\\.copyOf\\s*\\(\\s*base[\\s\\S]*?Arrays\\.copyOf\\s*\\(\\s*base",
+        "explanation": "Ordenar um array in-place altera o dado original; usar Arrays.copyOf garante comparacao justa sobre a mesma entrada."
+      }
+    },
+    {
+      "id": "EX-080",
+      "module": 13,
+      "title": "Merge Sort estável O(n log n)",
+      "java_class": "Ex080",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Antes:  [38, 27, 43, 3, 9, 82, 10]\nDepois: [3, 9, 10, 27, 38, 43, 82]",
+      "checks": [
+        {
+          "label": "Aloca vetor auxiliar fora da recursao",
+          "kind": "require",
+          "pattern": "int\\[\\]\\s+aux\\s*=\\s*new\\s+int\\s*\\[\\s*v\\.length\\s*\\]",
+          "hint": "Aloque aux[] uma unica vez em mergeSort antes de chamar ordenar."
+        },
+        {
+          "label": "Garante estabilidade com <=",
+          "kind": "require",
+          "pattern": "aux\\s*\\[\\s*i\\s*\\]\\s*<=\\s*aux\\s*\\[\\s*j\\s*\\]",
+          "hint": "Use <= ao comparar metades esquerda e direita para manter estabilidade."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Vetor auxiliar unico + desempate <= preservando ordem relativa",
+        "detect_pattern": "static\\s+void\\s+intercalar\\s*\\(\\s*int\\[\\]\\s*v\\s*,\\s*int\\[\\]\\s*aux",
+        "explanation": "Reusar um unico aux[] reduz pressoes no Garbage Collector, e <= prioriza a sublista esquerda em empates."
+      }
+    },
+    {
+      "id": "EX-081",
+      "module": 13,
+      "title": "Quick Sort in-place (particionamento Lomuto)",
+      "java_class": "Ex081",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Ordenado: [-5, 0, 2, 2, 4, 7, 9, 12]",
+      "checks": [
+        {
+          "label": "Implementa particionamento Lomuto",
+          "kind": "require",
+          "pattern": "static\\s+int\\s+particionar",
+          "hint": "Separe a rotina de particionamento num metodo dedicado."
+        },
+        {
+          "label": "Caso base esq >= dir",
+          "kind": "require",
+          "pattern": "if\\s*\\(\\s*esq\\s*>=\\s*dir\\s*\\)\\s*return",
+          "hint": "Encerre a recursao quando a particao tiver tamanho 0 ou 1."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Posicionar pivo definitivo em (i + 1) e excluir pivo das chamadas recursivas",
+        "detect_pattern": "quickSort\\s*\\(\\s*v\\s*,\\s*esq\\s*,\\s*p\\s*-\\s*1\\s*\\)[\\s\\S]*?quickSort\\s*\\(\\s*v\\s*,\\s*p\\s*\\+\\s*1\\s*,\\s*dir\\s*\\)",
+        "explanation": "Como o pivo ja esta na posicao final apos particionar, exclui-lo de [esq..p-1] e [p+1..dir] garante terminacao mesmo com repetidos."
+      }
+    },
+    {
+      "id": "EX-082",
+      "module": 14,
+      "title": "ListaDinamica<T> manual com redimensionamento 2x",
+      "java_class": "Ex082",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Elementos (4, cap=4): [A, B, C, D]\nApos remover idx 1 (B): [A, C, D] tam=3",
+      "checks": [
+        {
+          "label": "Nao usa ArrayList pronta",
+          "kind": "forbid",
+          "pattern": "\\bArrayList\\b",
+          "hint": "Implemente manualmente com array interno e Arrays.copyOf."
+        },
+        {
+          "label": "Dobra capacidade ao encher + limpa GC no remove",
+          "kind": "require",
+          "pattern": "dados\\.length\\s*\\*\\s*2[\\s\\S]*?dados\\s*\\[\\s*--tam\\s*\\]\\s*=\\s*null",
+          "hint": "Dobre a capacidade quando tam == dados.length e anule o slot ao remover."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Crescimento 2x (custo amortizado O(1)) + anular slot para GC",
+        "detect_pattern": "Arrays\\.copyOf\\s*\\(\\s*dados\\s*,\\s*dados\\.length\\s*\\*\\s*2\\s*\\)",
+        "explanation": "Dobrar em vez de crescer de +1 garante custo amortizado constante por insercao; anular o ultimo indice evita memory leak."
+      }
+    },
+    {
+      "id": "EX-083",
+      "module": 14,
+      "title": "PilhaEncadeada<T> genérica com nós ligados",
+      "java_class": "Ex083",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Topo atual: 30 (tam=3)\nDesempilhando: 30 20 10\nVazia agora? true",
+      "checks": [
+        {
+          "label": "Nao usa Stack/ArrayDeque/ArrayList prontos",
+          "kind": "forbid",
+          "pattern": "\\b(Stack|ArrayDeque|ArrayList)\\b",
+          "hint": "Construa a cadeia de nos manualmente com class No<T>."
+        },
+        {
+          "label": "Lanca NoSuchElementException quando vazia",
+          "kind": "require",
+          "pattern": "NoSuchElementException",
+          "hint": "Proteja pop() e peek() quando topo == null."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Insercao e remocao na cabeca (topo) garantem O(1) estrito",
+        "detect_pattern": "topo\\s*=\\s*new\\s+No\\s*<[^>]*>\\s*\\(\\s*\\w+\\s*,\\s*topo\\s*\\)",
+        "explanation": "Empilhar criando um no apontando para o topo antigo resolve push/pop em 2 atribuicoes constantes."
+      }
+    },
+    {
+      "id": "EX-084",
+      "module": 14,
+      "title": "FilaCircular<T> em vetor com aritmética modular",
+      "java_class": "Ex084",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Saiu: P1, P2\nRestantes na fila circular: P3 P4 P5",
+      "checks": [
+        {
+          "label": "Usa aritmetica modular no ring buffer",
+          "kind": "require",
+          "pattern": "%\\s*itens\\.length",
+          "hint": "Avance inicio e fim usando (idx + 1) % itens.length."
+        },
+        {
+          "label": "Controla estado por contador tam",
+          "kind": "require",
+          "pattern": "tam\\s*==\\s*itens\\.length",
+          "hint": "Manter um contador tam distingue facilmente fila cheia de fila vazia."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Contador tam evita ambiguidade entre inicio == fim (vazia vs cheia)",
+        "detect_pattern": "itens\\s*\\[\\s*inicio\\s*\\]\\s*=\\s*null",
+        "explanation": "Com tam explicito nao precisa sacrificar uma posicao do array, e anular o item desenfileirado libera memoria imediatamente."
+      }
+    },
+    {
+      "id": "EX-085",
+      "module": 14,
+      "title": "ListaEncadeada<T> com remoção e inversão in-place",
+      "java_class": "Ex085",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Inicial:   10 -> 20 -> 30 -> 40\nRemover20: 10 -> 30 -> 40\nInvertida: 40 -> 30 -> 10",
+      "checks": [
+        {
+          "label": "Compara elementos com Objects.equals",
+          "kind": "require",
+          "pattern": "Objects\\.equals",
+          "hint": "Use Objects.equals ao comparar valores genericos T na remocao."
+        },
+        {
+          "label": "Inverte ponteiros sem alocar novos nos",
+          "kind": "require",
+          "pattern": "void\\s+inverter\\s*\\(",
+          "hint": "Inverta o sentido de prox in-place no proprio encadeamento."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Tres ponteiros (ant, cur, nxt) invertem a lista em O(n) e O(1) espaco",
+        "detect_pattern": "cur\\.prox\\s*=\\s*ant",
+        "explanation": "Salvar nxt = cur.prox antes de reatribuir cur.prox = ant permite inverter a cadeia sem perder o restante da lista."
+      }
+    },
+    {
+      "id": "EX-086",
+      "module": 14,
+      "title": "TabelaHash<K, V> manual com buckets e rehash",
+      "java_class": "Ex086",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Tam=5 | Buckets=8 | get(B)=200 | get(E)=5 | get(X)=null",
+      "checks": [
+        {
+          "label": "Nao usa HashMap pronto",
+          "kind": "forbid",
+          "pattern": "\\bHashMap\\b",
+          "hint": "Implemente sua propria tabela hash com vetor de buckets."
+        },
+        {
+          "label": "Implementa rehash ao superar 0.75",
+          "kind": "require",
+          "pattern": "0\\.75[\\s\\S]*?rehash",
+          "hint": "Acione rehash dobrando os buckets quando fator de carga passar de 0.75."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Mascarar bit de sinal (& 0x7FFFFFFF) protege contra hashCode negativo",
+        "detect_pattern": "0x7FFFFFFF",
+        "explanation": "Math.abs(Integer.MIN_VALUE) continua negativo em Java! Mascarar o bit de sinal com 0x7FFFFFFF garante indice nao-negativo sempre."
+      }
+    },
+    {
+      "id": "EX-087",
+      "module": 15,
+      "title": "Árvore Binária de Busca (BST): inserção, busca, mínimo e máximo",
+      "java_class": "Ex087",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Contem 40? true | Contem 55? false | Min=20 | Max=80",
+      "checks": [
+        {
+          "label": "Implementa Bst com inserir/contem/minimo/maximo",
+          "kind": "require",
+          "pattern": "class\\s+Bst[\\s\\S]*?minimo[\\s\\S]*?maximo",
+          "hint": "Modele a classe Bst encapsulando os metodos pedidos."
+        },
+        {
+          "label": "Usa propriedade BST esq < raiz < dir na busca",
+          "kind": "require",
+          "pattern": "v\\s*<\\s*\\w+\\.val",
+          "hint": "Direcione busca e insercao por esq/dir em vez de varrer toda a arvore."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Menor valor sempre na folha mais a esquerda; maior sempre a direita",
+        "detect_pattern": "while\\s*\\(\\s*cur\\.esq\\s*!=\\s*null\\s*\\)",
+        "explanation": "Pela invariante da BST (esq < raiz < dir), os extremos ficam nos caminhos diretos; como extra, valide raiz == null antes de percorrer."
+      }
+    },
+    {
+      "id": "EX-088",
+      "module": 15,
+      "title": "Percursos em árvore binária: Pré-ordem, Em-ordem, Pós-ordem e Níveis",
+      "java_class": "Ex088",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Pre-ordem:  50 30 20 40 70 60 80\nEm-ordem:   20 30 40 50 60 70 80\nPos-ordem:  20 40 30 60 80 70 50\nPor niveis: 50 30 70 20 40 60 80",
+      "checks": [
+        {
+          "label": "Implementa os 4 percursos solicitados",
+          "kind": "require",
+          "pattern": "preOrdem[\\s\\S]*?emOrdem[\\s\\S]*?posOrdem[\\s\\S]*?porNiveis",
+          "hint": "Escreva os metodos preOrdem, emOrdem, posOrdem e porNiveis."
+        },
+        {
+          "label": "Usa fila (Queue/ArrayDeque) no percurso por niveis",
+          "kind": "require",
+          "pattern": "Queue\\s*<\\s*No\\s*>|ArrayDeque",
+          "hint": "BFS em niveis usa fila FIFO de nos."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Em-ordem em BST sempre devolve elementos em ordem crescente",
+        "detect_pattern": "emOrdem\\s*\\(\\s*n\\.esq\\s*\\)[\\s\\S]*?n\\.(val|v)[\\s\\S]*?emOrdem\\s*\\(\\s*n\\.dir\\s*\\)",
+        "explanation": "Visitar subarvore esquerda, depois raiz e depois direita e uma propriedade fundamental que valida visualmente a BST."
+      }
+    },
+    {
+      "id": "EX-089",
+      "module": 15,
+      "title": "Altura, contagem de folhas e validação de invariante BST",
+      "java_class": "Ex089",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Arvore valida -> nos=5 folhas=3 altura=2 ehBST=true\nArvore corrompida (55 na subarvore esq de 50) -> ehBST=false",
+      "checks": [
+        {
+          "label": "Define altura, contarNos e contarFolhas",
+          "kind": "require",
+          "pattern": "altura\\s*\\([\\s\\S]*?contarNos\\s*\\([\\s\\S]*?contarFolhas\\s*\\(",
+          "hint": "Implemente os tres metodos metricos recursivamente."
+        },
+        {
+          "label": "Valida limites com long min/max",
+          "kind": "require",
+          "pattern": "Long\\.MIN_VALUE[\\s\\S]*?Long\\.MAX_VALUE",
+          "hint": "Inicie os limites em Long.MIN_VALUE e Long.MAX_VALUE para suportar qualquer int."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Propagar intervalo [min, max] global captura violacoes ocultas entre avo e neto",
+        "detect_pattern": "ehBstValida\\s*\\(\\s*n\\.esq\\s*,\\s*min\\s*,\\s*n\\.val\\s*\\)",
+        "explanation": "Checar apenas n.esq.val < n.val < n.dir.val falha para no 55 a direita de 30 quando ambos estao na esquerda de 50."
+      }
+    },
+    {
+      "id": "EX-090",
+      "module": 15,
+      "title": "Remoção de nó na BST cobrindo os 3 casos",
+      "java_class": "Ex090",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Inicial:     20 30 35 50 70 80\nApos rm(20): 30 35 50 70 80\nApos rm(50): 30 35 70 80",
+      "checks": [
+        {
+          "label": "Substitui no com 2 filhos pelo sucessor em-ordem",
+          "kind": "require",
+          "pattern": "menorValor\\s*\\(\\s*n\\.dir\\s*\\)",
+          "hint": "Com 2 filhos, substitua pelo menor valor da subarvore direita e remova-o recursivamente."
+        },
+        {
+          "label": "Retorna novo no da subarvore apos remocao",
+          "kind": "require",
+          "pattern": "static\\s+No\\s+remover\\s*\\(",
+          "hint": "Retornar No permite religar os ponteiros dos pais naturalmente na volta da recursao."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Unificar caso folha e 1 filho + religamento recursivo limpo",
+        "detect_pattern": "if\\s*\\(\\s*n\\.esq\\s*==\\s*null\\s*\\)\\s*return\\s+n\\.dir",
+        "explanation": "Se n.esq == null retorna n.dir (cobre folha quando dir tambem e null e 1 filho quando nao e!), reduzindo 3 ifs para 2."
+      }
+    },
+    {
+      "id": "EX-091",
+      "module": 15,
+      "title": "Min-Heap binário em vetor e Heap Sort",
+      "java_class": "Ex091",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Extracao ordenada (Min-Heap): 5 10 15 25 30 40",
+      "checks": [
+        {
+          "label": "Implementa siftUp e siftDown em array",
+          "kind": "require",
+          "pattern": "siftUp[\\s\\S]*?siftDown",
+          "hint": "Implemente subida na insercao e descida na extracao do minimo."
+        },
+        {
+          "label": "Usa formulas de indice (i - 1) / 2 e 2 * i + 1",
+          "kind": "require",
+          "pattern": "2\\s*\\*\\s*i\\s*\\+\\s*1",
+          "hint": "Navegue na arvore binaria implicita por aritmetica de indices."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Representacao implicita em vetor sem objetos No nem ponteiros",
+        "detect_pattern": "\\(\\s*i\\s*-\\s*1\\s*\\)\\s*/\\s*2",
+        "explanation": "Todo Min-Heap completo cabe num array contiguo amigavel a cache: pai=(i-1)/2, filhos 2i+1 e 2i+2."
+      }
+    },
+    {
+      "id": "EX-092",
+      "module": 16,
+      "title": "Grafo não-dirigido por lista de adjacência",
+      "java_class": "Ex092",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "A (grau 2): [B, C]\nB (grau 2): [A, D]\nC (grau 1): [A]\nD (grau 1): [B]",
+      "checks": [
+        {
+          "label": "Lista de adjacencia ordenada em TreeMap",
+          "kind": "require",
+          "pattern": "TreeMap",
+          "hint": "Armazene Map<String, List<String>> em TreeMap para ordenar vertices."
+        },
+        {
+          "label": "Adiciona aresta nos dois sentidos (u->v e v->u)",
+          "kind": "require",
+          "pattern": "(computeIfAbsent\\s*\\(\\s*u[\\s\\S]*?computeIfAbsent\\s*\\(\\s*v|adj\\.get\\s*\\(\\s*u\\s*\\)\\.add\\s*\\(\\s*v\\s*\\)[\\s\\S]*?adj\\.get\\s*\\(\\s*v\\s*\\)\\.add\\s*\\(\\s*u\\s*\\))",
+          "hint": "Em grafo nao-dirigido, cada aresta adiciona dois vizinhos mutuos."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "TreeMap + ordenacao de vizinhos garante saida deterministica de adjacencia",
+        "detect_pattern": "Collections\\.sort\\s*\\(\\s*viz\\s*\\)",
+        "explanation": "Grafo nao-dirigido espelha a ligacao nas duas pontas; computeIfAbsent ou adicionarVertice(v) + sort produz listagem estavel."
+      }
+    },
+    {
+      "id": "EX-093",
+      "module": 16,
+      "title": "BFS e reconstrução do menor caminho não-ponderado",
+      "java_class": "Ex093",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Menor caminho 0 -> 5 (3 arestas): [0, 1, 3, 5]",
+      "checks": [
+        {
+          "label": "Usa fila ArrayDeque/Queue para BFS",
+          "kind": "require",
+          "pattern": "Queue\\s*<\\s*Integer\\s*>[\\s\\S]*?ArrayDeque",
+          "hint": "Implemente BFS usando Queue<Integer> e vetor booleano de visitados."
+        },
+        {
+          "label": "Reconstroi caminho pelo vetor pai[]",
+          "kind": "require",
+          "pattern": "Collections\\.reverse",
+          "hint": "Armazene o predecessor pai[v] = u ao descobrir v e reverta ao final."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Marcar visitado[v] = true AO ENFILEIRAR e nao ao desenfileirar",
+        "detect_pattern": "visitado\\s*\\[\\s*v\\s*\\]\\s*=\\s*true\\s*;[\\s\\S]*?fila\\.offer\\s*\\(\\s*v\\s*\\)",
+        "explanation": "Marcar apenas no poll() faz o mesmo vertice entrar varias vezes na fila; marcar ao enfileirar garante O(V + E) e caminho minimo."
+      }
+    },
+    {
+      "id": "EX-094",
+      "module": 16,
+      "title": "DFS e contagem de componentes conexos",
+      "java_class": "Ex094",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Componentes conexos: 3\nComp 1: [0, 1, 2]\nComp 2: [3, 4]\nComp 3: [5, 6]",
+      "checks": [
+        {
+          "label": "Implementa DFS com vetor booleano visitado",
+          "kind": "require",
+          "pattern": "static\\s+void\\s+dfs[\\s\\S]*?boolean\\[\\]\\s+vis",
+          "hint": "Passe boolean[] vis compartilhado entre chamadas recursivas."
+        },
+        {
+          "label": "Varre todos os vertices 0..n-1",
+          "kind": "require",
+          "pattern": "if\\s*\\(\\s*!\\s*vis\\s*\\[\\s*i\\s*\\]\\s*\\)",
+          "hint": "Grafo desconexo exige um for externo iniciando nova DFS em cada nao-visitado."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Laco externo sobre todos os vertices descobre componentes isolados",
+        "detect_pattern": "List\\s*<\\s*List\\s*<\\s*Integer\\s*>\\s*>[\\s\\S]*?dfs\\s*\\(\\s*i\\s*,",
+        "explanation": "Rodar DFS so a partir do vertice 0 visitaria apenas o componente 1; o for de 0..n-1 captura todo componente desconexo."
+      }
+    },
+    {
+      "id": "EX-095",
+      "module": 16,
+      "title": "Ordenação topológica (Algoritmo de Kahn) com detecção de ciclo",
+      "java_class": "Ex095",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Ordem topologica DAG: [0, 1, 2, 3, 4]\nGrafo com ciclo -> ciclo detectado? true",
+      "checks": [
+        {
+          "label": "Calcula vetor grauEntrada",
+          "kind": "require",
+          "pattern": "grauEntrada",
+          "hint": "Conte quantas arestas chegam em cada vertice para inicializar Kahn."
+        },
+        {
+          "label": "Usa fila para vertices com grau zero",
+          "kind": "require",
+          "pattern": "Queue\\s*<\\s*Integer\\s*>",
+          "hint": "Enfileire vertices sem dependencias restantes (grauEntrada == 0)."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Deteccao de ciclo gratuita comparando ordem.size() < n",
+        "detect_pattern": "ciclico\\.size\\s*\\(\\s*\\)\\s*<\\s*3|ordem\\.size\\s*\\(\\s*\\)\\s*<\\s*n",
+        "explanation": "Num grafo com ciclo, nenhum vertice do ciclo jamais chega a grauEntrada 0, entao Kahn para antes de listar todos os N nos."
+      }
+    },
+    {
+      "id": "EX-096",
+      "module": 16,
+      "title": "Menor caminho ponderado com Algoritmo de Dijkstra",
+      "java_class": "Ex096",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Distancias a partir de 0: [0, 3, 2, 7, 9]",
+      "checks": [
+        {
+          "label": "Usa PriorityQueue<Estado> Comparable",
+          "kind": "require",
+          "pattern": "PriorityQueue\\s*<\\s*Estado\\s*>",
+          "hint": "Processe sempre o vertice pendente de menor distancia acumulada."
+        },
+        {
+          "label": "Inicializa distancias com Integer.MAX_VALUE",
+          "kind": "require",
+          "pattern": "Integer\\.MAX_VALUE",
+          "hint": "Inicialize dist[] com infinito e dist[origem] = 0."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Lazy deletion: ignorar estado obsoleto se atual.dist() > dist[atual.no()]",
+        "detect_pattern": "if\\s*\\(\\s*atual\\.dist\\s*\\(\\s*\\)\\s*>\\s*dist\\s*\\[\\s*atual\\.no\\s*\\(\\s*\\)\\s*\\]\\s*\\)\\s*continue",
+        "explanation": "Evita chamadas lentas pq.remove(): entradas antigas permanecem no heap e sao descartadas em O(1) ao sair."
+      }
+    },
+    {
+      "id": "EX-097",
+      "module": 17,
+      "title": "Pipeline filter → map → sorted com Streams",
+      "java_class": "Ex097",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Selecionados Engenharia > 4000: [Marina, Rafael, Lucas]",
+      "checks": [
+        {
+          "label": "Usa pipeline Stream com filter, sorted, map",
+          "kind": "require",
+          "pattern": "\\.stream\\s*\\(\\s*\\)[\\s\\S]*?\\.filter[\\s\\S]*?\\.sorted[\\s\\S]*?\\.map",
+          "hint": "Encadeie filter -> sorted -> map -> toList() sobre a lista."
+        },
+        {
+          "label": "Ordena por Comparator.comparingDouble",
+          "kind": "require",
+          "pattern": "Comparator\\.comparingDouble",
+          "hint": "Use Comparator.comparingDouble(Colaborador::salario).reversed()."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Method references + toList() do Java 16+ tornam o pipeline declarativo",
+        "detect_pattern": "Colaborador::nome",
+        "explanation": "Comparar \"Engenharia\".equals(c.area()) protege contra null e :: deixa o fluxo legivel sem laços imperativos."
+      }
+    },
+    {
+      "id": "EX-098",
+      "module": 17,
+      "title": "Agrupamento e estatísticas com Collectors.groupingBy",
+      "java_class": "Ex098",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "auth: 2 chamadas | media 21.0 ms\nbusca: 3 chamadas | media 45.0 ms",
+      "checks": [
+        {
+          "label": "Agrupa ordenado com TreeMap::new",
+          "kind": "require",
+          "pattern": "Collectors\\.groupingBy[\\s\\S]*?TreeMap::new",
+          "hint": "Passe TreeMap::new como mapFactory do groupingBy para ordenar chaves."
+        },
+        {
+          "label": "Calcula media com averagingDouble",
+          "kind": "require",
+          "pattern": "Collectors\\.averagingDouble",
+          "hint": "Use Collectors.averagingDouble(Log::latenciaMs)."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "mapFactory TreeMap::new ordena grupos na propria coleta Stream",
+        "detect_pattern": "Collectors\\.groupingBy\\s*\\(\\s*Log::servico\\s*,\\s*TreeMap::new",
+        "explanation": "O overload de 3 argumentos de groupingBy garante ordenacao alfabetica dos servicos sem precisar ordenar depois."
+      }
+    },
+    {
+      "id": "EX-099",
+      "module": 17,
+      "title": "flatMap, distinct e reduce em listas aninhadas",
+      "java_class": "Ex099",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Topicos unicos: [Arrays, Classes, Loops, Streams, Tipos]\nCarga horaria total: 15h",
+      "checks": [
+        {
+          "label": "Usa flatMap para achatar listas de topicos",
+          "kind": "require",
+          "pattern": "\\.flatMap\\s*\\(",
+          "hint": "Use flatMap(m -> m.topicos().stream()) para unir todos os topicos."
+        },
+        {
+          "label": "Remove duplicatas com distinct e soma via reduce",
+          "kind": "require",
+          "pattern": "\\.distinct\\s*\\(\\s*\\)[\\s\\S]*?\\.reduce\\s*\\(",
+          "hint": "Combine distinct().sorted() para nomes e reduce(0, Integer::sum) para carga."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "flatMap transforma Stream<List<T>> em Stream<T> plano sem lacos aninhados",
+        "detect_pattern": "\\.reduce\\s*\\(\\s*0\\s*,\\s*Integer::sum\\s*\\)",
+        "explanation": "Com flatMap, qualquer estrutura em arvore de 2 niveis passa a ser tratada por um pipeline plano uniforme."
+      }
+    },
+    {
+      "id": "EX-100",
+      "module": 17,
+      "title": "Encadeamento seguro sem null usando Optional<T>",
+      "java_class": "Ex100",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "ana -> BELO HORIZONTE\nbeto -> NAO INFORMADA\ndavi -> NAO INFORMADA",
+      "checks": [
+        {
+          "label": "Sem verificacoes explicitas != null / == null",
+          "kind": "forbid",
+          "pattern": "(!=\\s*null|==\\s*null)",
+          "hint": "Substitua checagens manuais de null por cadeia fluent Optional."
+        },
+        {
+          "label": "Inicia cadeia com Optional.ofNullable",
+          "kind": "require",
+          "pattern": "Optional\\.ofNullable[\\s\\S]*?\\.flatMap[\\s\\S]*?\\.orElse",
+          "hint": "Encadeie ofNullable -> flatMap -> map -> filter -> orElse."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "flatMap desembrulha Optional<Optional<T>> em unico nivel",
+        "detect_pattern": "\\.flatMap\\s*\\(\\s*Perfil::endereco\\s*\\)",
+        "explanation": "Como Perfil::endereco ja retorna Optional, usar map() criaria Optional<Optional<Endereco>>; flatMap achata mantendo tipo simples."
+      }
+    },
+    {
+      "id": "EX-101",
+      "module": 18,
+      "title": "Soma paralela de vetor dividindo trabalho em N Threads + join",
+      "java_class": "Ex101",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Soma sequencial: 50005000\nSoma paralela (4 threads): 50005000\nConferido: true",
+      "checks": [
+        {
+          "label": "Usa Thread + join() aguardando todas",
+          "kind": "require",
+          "pattern": "\\.start\\s*\\(\\s*\\)[\\s\\S]*?\\.join\\s*\\(\\s*\\)",
+          "hint": "Dispare todas as threads antes do laco de join()."
+        },
+        {
+          "label": "Calcula faixas [ini, fim) particionadas",
+          "kind": "require",
+          "pattern": "SomadorFaixa|extends\\s+Thread|implements\\s+Runnable",
+          "hint": "Passe faixas disjuntas do array para cada thread somar sem disputa."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Dois lacos separados: start() em todas ANTES de chamar join()",
+        "detect_pattern": "for\\s*\\([^)]*\\)[^}]*\\.start\\s*\\(\\s*\\)\\s*;[\\s\\S]*?for\\s*\\([^)]*\\)[^}]*\\.join\\s*\\(\\s*\\)",
+        "explanation": "Chamar start() e join() dentro do mesmo laco tornaria a execucao sequencial, pois cada thread esperaria a anterior acabar!"
+      }
+    },
+    {
+      "id": "EX-102",
+      "module": 18,
+      "title": "Sincronização segura: synchronized vs AtomicInteger",
+      "java_class": "Ex102",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Esperado: 80000\nContador synchronized: 80000\nContador AtomicInteger: 80000",
+      "checks": [
+        {
+          "label": "Compara synchronized e AtomicInteger",
+          "kind": "require",
+          "pattern": "\\bsynchronized\\b[\\s\\S]*?\\bAtomicInteger\\b",
+          "hint": "Implemente as duas versoes de contador concorrente pedidas."
+        },
+        {
+          "label": "Usa incrementAndGet no atomico",
+          "kind": "require",
+          "pattern": "incrementAndGet\\s*\\(\\s*\\)",
+          "hint": "No AtomicInteger use incrementAndGet() sem sincronizacao manual."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "AtomicInteger (CAS lock-free) vs monitor synchronized no mesmo teste de estresse",
+        "detect_pattern": "synchronized\\s+void\\s+incrementar",
+        "explanation": "i++ nao e atomico (le-soma-grava); ambos os mecanismos eliminam race condition garantindo exatamente 80000."
+      }
+    },
+    {
+      "id": "EX-103",
+      "module": 18,
+      "title": "Produtor-Consumidor com ArrayBlockingQueue e Poison Pill",
+      "java_class": "Ex103",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Itens consumidos: 10 | Soma: 55",
+      "checks": [
+        {
+          "label": "Usa ArrayBlockingQueue(4) sem polling",
+          "kind": "require",
+          "pattern": "ArrayBlockingQueue\\s*<[^>]*>\\s*\\(\\s*4\\s*\\)",
+          "hint": "Instancie ArrayBlockingQueue com capacidade 4 usando put() e take()."
+        },
+        {
+          "label": "Encerra consumidor via sentinela -1",
+          "kind": "require",
+          "pattern": "==\\s*-1",
+          "hint": "Envie -1 ao fim da producao e interrompa o consumidor ao receber -1."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Poison pill (-1) na fila bloqueante elimina Thread.sleep e busy-wait",
+        "detect_pattern": "\\.put\\s*\\(\\s*-1\\s*\\)",
+        "explanation": "O metodo take() bloqueia a thread em custo zero de CPU ate chegar dado, e o token -1 encerra o consumidor no momento exato."
+      }
+    },
+    {
+      "id": "EX-104",
+      "module": 18,
+      "title": "Pool de threads com ExecutorService, Callable e Future",
+      "java_class": "Ex104",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Primos entre 1 e 400 (4 tarefas paralelas): 78",
+      "checks": [
+        {
+          "label": "Pool fixo com Executors.newFixedThreadPool(3)",
+          "kind": "require",
+          "pattern": "Executors\\.newFixedThreadPool\\s*\\(\\s*3\\s*\\)",
+          "hint": "Crie o ExecutorService fixo de 3 threads submetendo 4 Callables."
+        },
+        {
+          "label": "Encerra o pool no finally com shutdown()",
+          "kind": "require",
+          "pattern": "finally[\\s\\S]*?shutdown\\s*\\(\\s*\\)",
+          "hint": "Sem pool.shutdown() no finally, threads nao-daemon mantem a JVM travada."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "pool.shutdown() no finally garante encerramento da JVM",
+        "detect_pattern": "List\\s*<\\s*Future\\s*<\\s*Integer\\s*>\\s*>",
+        "explanation": "Submeter todos os Callables numa lista de Futures antes de chamar get() faz as 4 faixas rodarem em paralelo no pool de 3 threads."
+      }
+    },
+    {
+      "id": "EX-105",
+      "module": 19,
+      "title": "Projeto 1: Agenda de Contatos com busca e persistência CSV",
+      "java_class": "Ex105",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Busca 'silva': [Ana Silva, Carlos Silva]\nCarregados do CSV: 3 contatos | Primeiro: Ana Silva (31999990001)",
+      "checks": [
+        {
+          "label": "Impede ID duplicado ao adicionar contato",
+          "kind": "require",
+          "pattern": "containsKey\\s*\\(\\s*c\\.id\\(\\)\\s*\\)",
+          "hint": "Verifique duplicidade de ID em contatos.containsKey(...) antes de inserir."
+        },
+        {
+          "label": "Persiste/recarrega CSV com Files em UTF-8 + cleanup",
+          "kind": "require",
+          "pattern": "Files\\.write[\\s\\S]*?Files\\.readAllLines[\\s\\S]*?deleteIfExists",
+          "hint": "Salve e recarregue CSV em UTF-8 limpando o temporario no finally."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "TreeMap ordena IDs + busca case-insensitive com lowerCase uma vez",
+        "detect_pattern": "String\\s+\\w+\\s*=\\s*trecho\\.toLowerCase\\s*\\(\\s*\\)",
+        "explanation": "Normalizar a consulta uma unica vez fora do filter evita recalcular toLowerCase(trecho) para todo contato."
+      }
+    },
+    {
+      "id": "EX-106",
+      "module": 19,
+      "title": "Projeto 2: Sistema de Controle de Estoque e Movimentações",
+      "java_class": "Ex106",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Saida excessiva bloqueada: SKU-01 saldo insuficiente (atual=8)\nResumo por categoria: {Cabos=15, Perifericos=18}\nTotal de movimentacoes registradas: 4",
+      "checks": [
+        {
+          "label": "Modela enum, records e SaldoInsuficienteException",
+          "kind": "require",
+          "pattern": "enum\\s+TipoMovimento[\\s\\S]*?SaldoInsuficienteException",
+          "hint": "Separe dominio em TipoMovimento, ItemEstoque, Movimento e excecao propria."
+        },
+        {
+          "label": "Agrupa resumo por categoria via Streams",
+          "kind": "require",
+          "pattern": "Collectors\\.groupingBy[\\s\\S]*?summingInt",
+          "hint": "Use groupingBy + summingInt para totalizar o saldo por categoria."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Validar saldo antes de gravar no mapa e no historico de auditoria",
+        "detect_pattern": "if\\s*\\(\\s*novoSaldo\\s*<\\s*0\\s*\\)",
+        "explanation": "So atualizar o estoque e registrar Movimento no historico depois que novoSaldo >= 0 evita auditoria inconsistente em falhas."
+      }
+    },
+    {
+      "id": "EX-107",
+      "module": 19,
+      "title": "Projeto 3: Sistema de Biblioteca (Acervo, Empréstimos e Fila de Espera)",
+      "java_class": "Ex107",
+      "uses_stdin": false,
+      "sample_in": "",
+      "sample_out": "Emprestimo 1 OK (devolucao prevista: 2026-05-08)\nUsuario B entrou na fila de espera do ISBN-1\nDevolucao com 2 dias de atraso | Proximo da fila atendido: B\n5/5 testes da biblioteca passaram!",
+      "checks": [
+        {
+          "label": "Calcula prazos e atrasos com LocalDate + ChronoUnit",
+          "kind": "require",
+          "pattern": "LocalDate[\\s\\S]*?ChronoUnit\\.DAYS\\.between",
+          "hint": "Use plusDays(7) no emprestimo e ChronoUnit.DAYS.between na devolucao."
+        },
+        {
+          "label": "Mantem fila de reservas FIFO + 5 checks",
+          "kind": "require",
+          "pattern": "Queue\\s*<\\s*String\\s*>[\\s\\S]*?check\\s*\\(",
+          "hint": "Use ArrayDeque como Queue de reservas e valide 5 casos com check(...)."
+        }
+      ],
+      "pulo_do_gato": {
+        "title": "Math.max(0L, ChronoUnit.DAYS.between(...)) impede atraso negativo",
+        "detect_pattern": "(Math\\.max\\s*\\(\\s*0L\\s*,\\s*ChronoUnit\\.DAYS\\.between|ChronoUnit\\.DAYS\\.between[\\s\\S]*?Math\\.max\\s*\\(\\s*0L)",
+        "explanation": "Devolucoes adiantadas geram diferenca negativa em DAYS.between; Math.max(0L, ...) protege contra calculo de multa negativa."
+      }
+    }
+  ]
+}

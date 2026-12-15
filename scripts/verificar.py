@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Juiz local e de CI para exercicios Java 21 (compilacao, E/S, qualidade e pulo do gato)."""
 
 from __future__ import annotations
@@ -27,7 +26,9 @@ def normalize_target(raw: str) -> str:
 
 
 def normalize_output(text: str) -> str:
-    lines = [ln.rstrip() for ln in text.replace("\r\n", "\n").replace("\r", "\n").split("\n")]
+    lines = [
+        ln.rstrip() for ln in text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    ]
     return "\n".join(lines).strip()
 
 
@@ -104,7 +105,16 @@ def evaluate_exercise(
     warnings_text = ""
     try:
         comp = subprocess.run(
-            ["javac", "-encoding", "UTF-8", "-Xlint:all", "-d", str(out_dir), str(java_path)],
+            [
+                "javac",
+                "-encoding",
+                "UTF-8",
+                "-Xlint:all",
+                "-d",
+                str(out_dir),
+                str(java_path),
+            ],
+            check=False,
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -131,6 +141,7 @@ def evaluate_exercise(
                         str(out_dir),
                         cls,
                     ],
+                    check=False,
                     input=stdin_data,
                     capture_output=True,
                     text=True,
@@ -190,16 +201,24 @@ def evaluate_exercise(
             print(f"  [PULO DO GATO A EXPLORAR] {pulo['title']}")
             print(f"    -> {pulo['explanation']}")
     else:
-        print("\n-- Pulo do Gato bloqueado ate passar nos testes (use --review para ver antes) --")
+        print(
+            "\n-- Pulo do Gato bloqueado ate passar nos testes (use --review para ver antes) --"
+        )
 
     return passed_func, improve_count, pegou_pulo
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Juiz Java 21 com revisao de qualidade.")
+    parser = argparse.ArgumentParser(
+        description="Juiz Java 21 com revisao de qualidade."
+    )
     parser.add_argument("target", nargs="?", help="Exercicio (ex.: Ex001, EX-001 ou 1)")
-    parser.add_argument("--all", action="store_true", help="Valida todos em --source-dir")
-    parser.add_argument("--source-dir", default="JavaUN1", help="Pasta com arquivos ExNNN.java")
+    parser.add_argument(
+        "--all", action="store_true", help="Valida todos em --source-dir"
+    )
+    parser.add_argument(
+        "--source-dir", default="JavaUN1", help="Pasta com arquivos ExNNN.java"
+    )
     parser.add_argument(
         "--review",
         action="store_true",
@@ -220,13 +239,18 @@ def main() -> int:
 
     if args.all:
         if not files:
-            print(f"Nenhum exercicio ExNNN.java encontrado em '{args.source_dir}' ainda (0 falhas).")
+            print(
+                f"Nenhum exercicio ExNNN.java encontrado em '{args.source_dir}' ainda (0 falhas)."
+            )
             return 0
         targets = [(cls, files[cls]) for cls in sorted(files.keys()) if cls in by_class]
     elif args.target:
         cls = normalize_target(args.target)
         if cls not in by_class:
-            print(f"Exercicio '{args.target}' nao encontrado em tests/casos.json.", file=sys.stderr)
+            print(
+                f"Exercicio '{args.target}' nao encontrado em tests/casos.json.",
+                file=sys.stderr,
+            )
             return 1
         if cls not in files:
             print(
